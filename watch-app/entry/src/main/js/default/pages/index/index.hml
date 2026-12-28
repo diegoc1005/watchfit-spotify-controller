@@ -45,9 +45,11 @@
 
   <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
   <div class="full-body" if="{{ isVolumeView }}">
-    <div class="sub-header">
-      <div class="circle-back" onclick="openPlayer">
-        <image class="back-img" src="/common/ic_back_btn.png"></image>
+    <div class="vol-header">
+      <div class="vol-header-side">
+        <div class="circle-back-vol" onclick="openPlayer">
+          <image class="back-img" src="/common/ic_back_btn.png"></image>
+        </div>
       </div>
       <text class="sub-title-center">Música</text>
       <text class="vol-badge">{{ volumeLabel }}</text>
