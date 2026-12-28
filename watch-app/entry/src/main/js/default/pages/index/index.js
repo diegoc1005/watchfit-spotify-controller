@@ -56,6 +56,14 @@ export default {
     isControlsView: false,
     isSearchView: false,
 
+    // Crown page navigation & side dots indicator
+    crownPageVal: 50,
+    showPageDots: false,
+    dot1Height: '26px',
+    dot1Color: '#1db954',
+    dot2Height: '8px',
+    dot2Color: '#475264',
+
     // Search state
     searchQuery: '',
     searchDisplay: 'Escribe canción o artista...',
@@ -79,19 +87,61 @@ export default {
   timerId: null,
   volDebounceId: null,
   seekDebounceId: null,
+  dotsHideTimerId: null,
+  crownCooldownUntil: 0,
   isSeekingUntil: 0,
   lyricTickCounter: 0,
 
   onShow() {
     this.focusCrownForCurrentView();
+    if (this.isPlayerView || this.isLyricsView) {
+      this.flashPageDots();
+    }
   },
 
   onHide() {
     this.releaseAllCrownFocus();
   },
 
+  flashPageDots() {
+    if (!this.isPlayerView && !this.isLyricsView) {
+      this.showPageDots = false;
+      return;
+    }
+    this.dot1Height = this.isPlayerView ? '26px' : '8px';
+    this.dot1Color = this.isPlayerView ? '#1db954' : '#475264';
+    this.dot2Height = this.isLyricsView ? '26px' : '8px';
+    this.dot2Color = this.isLyricsView ? '#1db954' : '#475264';
+    this.showPageDots = true;
+
+    var self = this;
+    if (this.dotsHideTimerId) clearTimeout(this.dotsHideTimerId);
+    this.dotsHideTimerId = setTimeout(function () {
+      self.showPageDots = false;
+    }, 1800);
+  },
+
+  onCrownPageTurn(e) {
+    if (!e || typeof e.value !== 'number') return;
+    var val = e.value;
+    if (val === 50) return;
+
+    var now = Date.now();
+    this.crownPageVal = 50;
+    this.flashPageDots();
+
+    if (now < this.crownCooldownUntil) return;
+    this.crownCooldownUntil = now + 450;
+
+    if (this.isPlayerView && val < 50) {
+      this.openLyrics();
+    } else if (this.isLyricsView && val > 50) {
+      this.openPlayer();
+    }
+  },
+
   releaseAllCrownFocus() {
-    var refs = ['crownVolProxy', 'volumeCrownSlider', 'menuList', 'dynamicList'];
+    var refs = ['crownPageProxy', 'lyricsCrownProxy', 'volumeCrownSlider', 'menuList', 'dynamicList'];
     for (var i = 0; i < refs.length; i++) {
       try {
         var el = this.$refs && this.$refs[refs[i]];
@@ -108,7 +158,8 @@ export default {
       self.releaseAllCrownFocus();
       try {
         var targetRef = null;
-        if (self.isPlayerView) targetRef = 'crownVolProxy';
+        if (self.isPlayerView) targetRef = 'crownPageProxy';
+        else if (self.isLyricsView) targetRef = 'lyricsCrownProxy';
         else if (self.isVolumeView) targetRef = 'volumeCrownSlider';
         else if (self.isMenuView) targetRef = 'menuList';
         else if (self.isListView) targetRef = 'dynamicList';
@@ -214,6 +265,10 @@ export default {
     if (this.seekDebounceId) {
       clearTimeout(this.seekDebounceId);
       this.seekDebounceId = null;
+    }
+    if (this.dotsHideTimerId) {
+      clearTimeout(this.dotsHideTimerId);
+      this.dotsHideTimerId = null;
     }
     unregisterPhoneReceiver();
   },
@@ -343,7 +398,13 @@ export default {
     this.isListView = viewName === 'list';
     this.isControlsView = viewName === 'controls';
     this.isSearchView = viewName === 'search';
+    this.crownPageVal = 50;
     this.focusCrownForCurrentView();
+    if (this.isPlayerView || this.isLyricsView) {
+      this.flashPageDots();
+    } else {
+      this.showPageDots = false;
+    }
   },
 
   openSearch() {

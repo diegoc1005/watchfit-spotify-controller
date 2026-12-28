@@ -1,4 +1,5 @@
-<div class="container" onswipe="onSwipe">
+<stack class="root-stack" onswipe="onSwipe">
+<div class="container">
   <!-- Cabecera minimalista -->
   <div class="header" if="{{ isPlayerView }}">
     <div class="clock-group">
@@ -37,10 +38,8 @@
       </div>
     </div>
 
-    <text class="swipe-hint" onclick="openLyrics">⌃ Desliza para letra</text>
-
-    <!-- Proxy para que la corona giratoria controle volumen directo desde el reproductor -->
-    <slider ref="crownVolProxy" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
+    <!-- Proxy para que la corona giratoria baje a la pestaña de Letra -->
+    <slider ref="crownPageProxy" class="crown-proxy" min="0" max="100" value="{{ crownPageVal }}" onchange="onCrownPageTurn"></slider>
   </div>
 
   <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
@@ -101,6 +100,8 @@
       <text class="lyric-curr">{{ lyricCurr }}</text>
       <text class="lyric-next">{{ lyricNext }}</text>
     </div>
+
+    <slider ref="lyricsCrownProxy" class="crown-proxy" min="0" max="100" value="{{ crownPageVal }}" onchange="onCrownPageTurn"></slider>
   </div>
 
   <!-- VISTA 4: MENÚ BIBLIOTECA (ÍCONOS VERDES ESTILO SPOTIFY WATCH) -->
@@ -294,3 +295,12 @@
     </div>
   </div>
 </div>
+
+<!-- Indicador lateral derecho de pestañas (Player / Letra) auto-ocultable -->
+<div class="page-dots-overlay" if="{{ showPageDots }}">
+  <div class="page-dots-col">
+    <div class="page-dot" style="height: {{ dot1Height }}; background-color: {{ dot1Color }};"></div>
+    <div class="page-dot" style="height: {{ dot2Height }}; background-color: {{ dot2Color }};"></div>
+  </div>
+</div>
+</stack>
