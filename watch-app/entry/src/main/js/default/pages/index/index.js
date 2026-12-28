@@ -50,12 +50,20 @@ export default {
 
     // Navigation state
     isPlayerView: true,
+    isLyricsView: false,
     isMenuView: false,
     isListView: false,
     isControlsView: false,
     menuBtnLabel: 'Menú',
     menuBtnBg: '#1a1e28',
     menuBtnColor: '#f8fafc',
+    lyricsBtnBg: '#1a1e28',
+    lyricsBtnColor: '#f8fafc',
+
+    // Synced lyrics state
+    lyricPrev: 'I been tryna call',
+    lyricCurr: 'I been on my own for long enough',
+    lyricNext: 'Maybe you can show me how to love',
 
     // Dynamic list state
     listKind: 'playlist',
@@ -94,7 +102,7 @@ export default {
     if (!e || e.direction !== 'right') return;
     if (this.isListView || this.isControlsView) {
       this.openMenu();
-    } else if (this.isMenuView) {
+    } else if (this.isMenuView || this.isLyricsView) {
       this.setActiveView('player');
     } else {
       try {
@@ -208,6 +216,13 @@ export default {
       return;
     }
 
+    if (msg.type === 'LYRIC') {
+      this.lyricPrev = msg.p || '';
+      this.lyricCurr = msg.c || 'Letra no disponible';
+      this.lyricNext = msg.n || '';
+      return;
+    }
+
     if (msg.type === 'LIST' && msg.items) {
       this.listKind = msg.kind || this.listKind;
       this.listItems = msg.items.length > 0
@@ -263,20 +278,44 @@ export default {
 
   setActiveView(viewName) {
     this.isPlayerView = viewName === 'player';
+    this.isLyricsView = viewName === 'lyrics';
     this.isMenuView = viewName === 'menu';
     this.isListView = viewName === 'list';
     this.isControlsView = viewName === 'controls';
 
-    if (this.isPlayerView) {
-      this.menuBtnLabel = 'Menú';
-      this.menuBtnBg = '#1a1e28';
-      this.menuBtnColor = '#f8fafc';
+    if (this.isLyricsView) {
+      this.lyricsBtnBg = '#143622';
+      this.lyricsBtnColor = '#1db954';
     } else {
+      this.lyricsBtnBg = '#1a1e28';
+      this.lyricsBtnColor = '#f8fafc';
+    }
+
+    if (this.isMenuView || this.isListView || this.isControlsView) {
       this.menuBtnLabel = 'Player';
       this.menuBtnBg = '#143622';
       this.menuBtnColor = '#1db954';
+    } else {
+      this.menuBtnLabel = 'Menú';
+      this.menuBtnBg = '#1a1e28';
+      this.menuBtnColor = '#f8fafc';
     }
     this.focusCrownForCurrentView();
+  },
+
+  openPlayer() {
+    this.setActiveView('player');
+  },
+
+  toggleLyrics() {
+    if (this.isLyricsView) {
+      this.setActiveView('player');
+    } else {
+      this.setActiveView('lyrics');
+      if (!isPreviewMode()) {
+        this.dispatchCommand('GET_LYRIC');
+      }
+    }
   },
 
   toggleMenu() {

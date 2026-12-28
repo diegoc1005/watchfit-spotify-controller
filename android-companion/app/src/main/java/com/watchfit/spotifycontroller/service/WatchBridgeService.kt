@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.watchfit.spotifycontroller.MainActivity
 import com.watchfit.spotifycontroller.R
+import com.watchfit.spotifycontroller.spotify.LyricsClient
 import com.watchfit.spotifycontroller.spotify.PlaybackState
 import com.watchfit.spotifycontroller.spotify.SpotifyApiClient
 import com.watchfit.spotifycontroller.spotify.SpotifyAuthManager
@@ -52,6 +53,7 @@ class WatchBridgeService : Service() {
 
     private lateinit var authManager: SpotifyAuthManager
     private lateinit var spotifyApi: SpotifyApiClient
+    private lateinit var lyricsClient: LyricsClient
     private lateinit var wearBridge: WearEngineBridge
 
     var connectedWatchName: String? = null
@@ -70,6 +72,7 @@ class WatchBridgeService : Service() {
 
         authManager = SpotifyAuthManager(this)
         spotifyApi = SpotifyApiClient(authManager, this)
+        lyricsClient = LyricsClient()
         wearBridge = WearEngineBridge(
             context = this,
             onLog = { msg -> onLogListener?.invoke(msg) },
@@ -125,6 +128,12 @@ class WatchBridgeService : Service() {
         }
     }
 
+    fun pushLyricWindow(prev: String, curr: String, next: String) {
+        if (connectedWatchName != null) {
+            wearBridge.sendJson(Protocol.encodeLyric(prev, curr, next))
+        }
+    }
+
     private fun sendAlbumCoverIfChanged(artUrl: String?) {
         if (connectedWatchName == null || artUrl.isNullOrBlank() || artUrl == lastSentCoverUrl) return
         lastSentCoverUrl = artUrl
@@ -133,12 +142,12 @@ class WatchBridgeService : Service() {
             val bitmap = spotifyApi.fetchImage(artUrl) ?: return@launch
             val outFile = withContext(Dispatchers.IO) {
                 try {
-                    val scaled = Bitmap.createScaledBitmap(bitmap, 120, 120, true)
+                    val scaled = Bitmap.createScaledBitmap(bitmap, 180, 180, true)
                     coverSlotToggle = !coverSlotToggle
                     val fileName = if (coverSlotToggle) "cover_a.jpg" else "cover_b.jpg"
                     val file = File(cacheDir, fileName)
                     FileOutputStream(file).use { fos ->
-                        scaled.compress(Bitmap.CompressFormat.JPEG, 72, fos)
+                        scaled.compress(Bitmap.CompressFormat.JPEG, 76, fos)
                     }
                     if (scaled != bitmap) scaled.recycle()
                     file
@@ -189,6 +198,31 @@ class WatchBridgeService : Service() {
                 spotifyApi.getAvailableDevices()
                     .onSuccess { list -> wearBridge.sendJson(Protocol.encodeDevices(list)) }
                     .onFailure { err -> wearBridge.sendJson(Protocol.encodeError(err.message ?: "Error dispositivos")) }
+            }
+            return
+        }
+
+        if (watchCmd.cmd == Protocol.CMD_GET_LYRIC) {
+            serviceScope.launch {
+                val state = spotifyApi.getPlaybackState().getOrNull()
+                if (state == null || state.status != "OK") {
+                    wearBridge.sendJson(Protocol.encodeLyric("", "Sin reproducción activa", ""))
+                    return@launch
+                }
+                val lines = lyricsClient.getSyncedLyrics(
+                    state.track,
+                    state.artist,
+                    (state.durationMs / 1000L).toInt()
+                )
+                if (lines.isEmpty()) {
+                    wearBridge.sendJson(Protocol.encodeLyric("", "Letra no disponible", ""))
+                    return@launch
+                }
+                val idx = lyricsClient.findActiveIndex(lines, state.progressMs)
+                val prev = lines.getOrNull(idx - 1)?.text.orEmpty()
+                val curr = lines.getOrNull(idx)?.text.orEmpty()
+                val next = lines.getOrNull(idx + 1)?.text.orEmpty()
+                wearBridge.sendJson(Protocol.encodeLyric(prev, curr, next))
             }
             return
         }

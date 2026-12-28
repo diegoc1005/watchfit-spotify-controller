@@ -6,22 +6,22 @@
       <text class="clock-text">{{ clockText }}</text>
     </div>
     <div class="header-actions">
-      <input class="menu-pill" style="background-color: {{ menuBtnBg }}; color: {{ menuBtnColor }};" type="button" value="{{ menuBtnLabel }}" onclick="toggleMenu" />
+      <input class="hdr-pill" style="background-color: {{ lyricsBtnBg }}; color: {{ lyricsBtnColor }};" type="button" value="Letra" onclick="toggleLyrics" />
+      <input class="hdr-pill" style="background-color: {{ menuBtnBg }}; color: {{ menuBtnColor }};" type="button" value="{{ menuBtnLabel }}" onclick="toggleMenu" />
       <input class="like-btn" style="background-color: {{ likeBg }}; color: {{ likeColor }};" type="button" value="♥" onclick="onLike" />
     </div>
   </div>
 
-  <!-- VISTA 1: REPRODUCTOR (NOW PLAYING) -->
+  <!-- VISTA 1: REPRODUCTOR CON PORTADA GRANDE -->
   <div class="view-body" if="{{ isPlayerView }}">
-    <div class="track-card">
-      <div class="track-top-row">
-        <image class="album-cover" src="{{ coverSrc }}"></image>
-        <div class="track-meta">
-          <text class="device-badge" style="color: {{ statusColor }};">{{ deviceBadge }}</text>
-          <text class="track-title">{{ track }}</text>
-          <text class="track-artist">{{ artist }}</text>
-        </div>
-      </div>
+    <image class="hero-cover" src="{{ coverSrc }}" onclick="toggleLyrics"></image>
+
+    <div class="title-block">
+      <text class="track-title">{{ track }}</text>
+      <text class="track-artist">{{ artist }}</text>
+    </div>
+
+    <div class="seek-block">
       <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
       <div class="time-row">
         <text class="time-text">{{ progressText }}</text>
@@ -45,9 +45,36 @@
     </div>
   </div>
 
-  <!-- VISTA 2: MENÚ BIBLIOTECA -->
+  <!-- VISTA 2: LETRA SINCRONIZADA -->
+  <div class="view-body" if="{{ isLyricsView }}">
+    <div class="sub-header">
+      <text class="sub-title">{{ track }}</text>
+      <input class="back-btn" type="button" value="Player" onclick="openPlayer" />
+    </div>
+
+    <div class="lyrics-card">
+      <text class="lyric-prev">{{ lyricPrev }}</text>
+      <text class="lyric-curr">{{ lyricCurr }}</text>
+      <text class="lyric-next">{{ lyricNext }}</text>
+    </div>
+
+    <div class="mini-controls">
+      <input class="mini-ctrl" type="button" value="|&lt;" onclick="onPrev" />
+      <input class="mini-play" type="button" value="{{ playIcon }}" onclick="onPlayPause" />
+      <input class="mini-ctrl" type="button" value="&gt;|" onclick="onNext" />
+    </div>
+  </div>
+
+  <!-- VISTA 3: MENÚ BIBLIOTECA -->
   <div class="view-body" if="{{ isMenuView }}">
     <list id="menuList" class="menu-list">
+      <list-item class="menu-item" onclick="toggleLyrics">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">L</text></div>
+          <text class="menu-label">Letra en vivo</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
       <list-item class="menu-item" onclick="openSectionPlaylists">
         <div class="menu-card">
           <div class="icon-badge"><text class="icon-badge-text">♪</text></div>
@@ -86,7 +113,7 @@
     </list>
   </div>
 
-  <!-- VISTA 3: LISTA DINÁMICA -->
+  <!-- VISTA 4: LISTA DINÁMICA -->
   <div class="view-body" if="{{ isListView }}">
     <div class="sub-header">
       <text class="sub-title">{{ listTitle }}</text>
@@ -105,7 +132,7 @@
     <input class="primary-pill" type="button" value="Actualizar" onclick="refreshCurrentList" />
   </div>
 
-  <!-- VISTA 4: CONTROLES EXTRA -->
+  <!-- VISTA 5: CONTROLES EXTRA -->
   <div class="view-body" if="{{ isControlsView }}">
     <div class="sub-header">
       <text class="sub-title">Controles</text>

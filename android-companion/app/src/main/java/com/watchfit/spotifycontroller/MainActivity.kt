@@ -34,6 +34,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.watchfit.spotifycontroller.service.WatchBridgeService
+import com.watchfit.spotifycontroller.spotify.LyricLine
+import com.watchfit.spotifycontroller.spotify.LyricsClient
 import com.watchfit.spotifycontroller.spotify.PlaybackState
 import com.watchfit.spotifycontroller.spotify.SpotifyApiClient
 import com.watchfit.spotifycontroller.spotify.SpotifyAuthManager
@@ -51,6 +53,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var authManager: SpotifyAuthManager
     private lateinit var spotifyApi: SpotifyApiClient
+    private val lyricsClient = LyricsClient()
 
     private var bridgeService: WatchBridgeService? = null
     private var isServiceBound = false
@@ -101,6 +104,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sliderVolume: Slider
     private lateinit var tvVolumePercent: TextView
     private lateinit var btnDevices: MaterialButton
+    private lateinit var cardLyrics: View
+    private lateinit var tvLyricPrev: TextView
+    private lateinit var tvLyricCurr: TextView
+    private lateinit var tvLyricNext: TextView
 
     // Playlists UI
     private lateinit var rvPlaylists: RecyclerView
@@ -117,6 +124,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvLogs: TextView
 
     private var lastLoadedArtUrl: String? = null
+    private var lastLyricsKey: String? = null
+    private var currentLyrics: List<LyricLine> = emptyList()
+    private var lastLyricIndex: Int = -2
     private var isUserDraggingVolume = false
     private var isUserDraggingProgress = false
     private var isWatchConnected = false
@@ -224,6 +234,10 @@ class MainActivity : AppCompatActivity() {
         sliderVolume = findViewById(R.id.sliderVolume)
         tvVolumePercent = findViewById(R.id.tvVolumePercent)
         btnDevices = findViewById(R.id.btnDevices)
+        cardLyrics = findViewById(R.id.cardLyrics)
+        tvLyricPrev = findViewById(R.id.tvLyricPrev)
+        tvLyricCurr = findViewById(R.id.tvLyricCurr)
+        tvLyricNext = findViewById(R.id.tvLyricNext)
 
         rvPlaylists = findViewById(R.id.rvPlaylists)
         etSearchPlaylists = findViewById(R.id.etSearchPlaylists)
@@ -420,6 +434,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnDevices.setOnClickListener { showDevicePicker() }
+        cardLyrics.setOnClickListener { showFullLyricsDialog() }
 
         playlistAdapter = PlaylistAdapter(
             scope = lifecycleScope,
@@ -586,6 +601,7 @@ class MainActivity : AppCompatActivity() {
                     val updated = current.copy(progressMs = nextMs)
                     lastState = updated
                     updateProgressUi(updated)
+                    updateActiveLyricLine(nextMs)
                     if (nextMs >= current.durationMs) {
                         executeAction(Protocol.CMD_SYNC)
                     }
@@ -692,6 +708,84 @@ class MainActivity : AppCompatActivity() {
         }
 
         pushStateTo3DWatch(state)
+        loadLyricsIfNeeded(state)
+        updateActiveLyricLine(state.progressMs)
+    }
+
+    private fun loadLyricsIfNeeded(state: PlaybackState) {
+        if (state.status != "OK" || state.track.isBlank()) {
+            lastLyricsKey = null
+            currentLyrics = emptyList()
+            tvLyricPrev.text = ""
+            tvLyricCurr.text = "Reproduce una canción para ver la letra..."
+            tvLyricNext.text = ""
+            return
+        }
+        val key = "${state.artist}|${state.track}"
+        if (key == lastLyricsKey) return
+        lastLyricsKey = key
+        lastLyricIndex = -2
+        currentLyrics = emptyList()
+        tvLyricPrev.text = ""
+        tvLyricCurr.text = "Buscando letra sincronizada..."
+        tvLyricNext.text = ""
+
+        lifecycleScope.launch {
+            val lines = lyricsClient.getSyncedLyrics(
+                state.track,
+                state.artist,
+                (state.durationMs / 1000L).toInt()
+            )
+            if (lastLyricsKey != key) return@launch
+            currentLyrics = lines
+            if (lines.isEmpty()) {
+                tvLyricPrev.text = ""
+                tvLyricCurr.text = "Letra sincronizada no disponible"
+                tvLyricNext.text = ""
+                bridgeService?.pushLyricWindow("", "Letra no disponible", "")
+            } else {
+                updateActiveLyricLine(lastState?.progressMs ?: state.progressMs, forcePush = true)
+            }
+        }
+    }
+
+    private fun updateActiveLyricLine(progressMs: Long, forcePush: Boolean = false) {
+        if (currentLyrics.isEmpty()) return
+        val idx = lyricsClient.findActiveIndex(currentLyrics, progressMs)
+        if (!forcePush && idx == lastLyricIndex) return
+        lastLyricIndex = idx
+
+        val prev = currentLyrics.getOrNull(idx - 1)?.text.orEmpty()
+        val curr = currentLyrics.getOrNull(idx)?.text.orEmpty()
+        val next = currentLyrics.getOrNull(idx + 1)?.text.orEmpty()
+
+        tvLyricPrev.text = prev
+        tvLyricCurr.text = curr
+        tvLyricNext.text = next
+
+        bridgeService?.pushLyricWindow(prev, curr, next)
+    }
+
+    private fun showFullLyricsDialog() {
+        if (currentLyrics.isEmpty()) {
+            Toast.makeText(this, "No hay letra sincronizada para esta canción", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = currentLyrics.mapIndexed { i, line ->
+            val prefix = if (i == lastLyricIndex) "▶ " else "   "
+            "$prefix${formatTime(line.timeMs)}  ${line.text}"
+        }.toTypedArray()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(lastState?.track ?: "Letra sincronizada")
+            .setItems(labels) { _, which ->
+                val target = currentLyrics.getOrNull(which) ?: return@setItems
+                lifecycleScope.launch {
+                    spotifyApi.seekTo(target.timeMs)
+                        .onSuccess { renderPlaybackState(it) }
+                }
+            }
+            .show()
     }
 
     private fun applyAdaptiveAmbientGlow(bitmap: Bitmap) {

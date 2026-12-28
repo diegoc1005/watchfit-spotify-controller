@@ -30,6 +30,7 @@ object Protocol {
     const val CMD_GET_LIKED = "GET_LIKED"
     const val CMD_GET_RECENT = "GET_RECENT"
     const val CMD_GET_DEVICES = "GET_DEVICES"
+    const val CMD_GET_LYRIC = "GET_LYRIC"
     const val CMD_PLAY_PLAYLIST = "PLAY_PLAYLIST"
     const val CMD_PLAY_TRACK = "PLAY_TRACK"
     const val CMD_TRANSFER_DEVICE = "TRANSFER_DEVICE"
@@ -88,6 +89,15 @@ object Protocol {
 
     fun encodeDevices(devices: List<SpotifyDevice>): String =
         encodeList("device", devices.map { d -> (if (d.isActive) "● ${d.name}" else d.name) to d.id })
+
+    fun encodeLyric(prev: String, curr: String, next: String): String {
+        return JSONObject().apply {
+            put("type", "LYRIC")
+            put("p", prev.take(44))
+            put("c", curr.take(56))
+            put("n", next.take(44))
+        }.toString()
+    }
 
     fun encodePong(): String {
         return JSONObject().apply {
