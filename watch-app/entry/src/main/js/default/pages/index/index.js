@@ -631,30 +631,32 @@ export default {
   },
 
   onVolTouch(e) {
-    if (!e) return;
-    var now = Date.now();
-    if (now - this.lastVolTouchMs < 35) return;
-    this.lastVolTouchMs = now;
+    try {
+      if (!e) return;
+      var now = Date.now();
+      if (now - this.lastVolTouchMs < 40) return;
+      this.lastVolTouchMs = now;
 
-    var pt = (e.touches && e.touches.length)
-      ? e.touches[0]
-      : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e);
+      var pt = (e.touches && e.touches.length)
+        ? e.touches[0]
+        : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e);
 
-    var y = -1;
-    if (typeof pt.globalY === 'number') {
-      y = pt.globalY - 98;
-    } else if (typeof pt.localY === 'number') {
-      y = pt.localY;
-    } else if (typeof e.globalY === 'number') {
-      y = e.globalY - 98;
-    } else if (typeof e.localY === 'number') {
-      y = e.localY;
-    }
-    if (y < 0) y = 0;
-    if (y > 310) y = 310;
+      var y = -1;
+      if (pt && typeof pt.globalY === 'number') {
+        y = pt.globalY - 98;
+      } else if (pt && typeof pt.localY === 'number') {
+        y = pt.localY;
+      } else if (typeof e.globalY === 'number') {
+        y = e.globalY - 98;
+      } else if (typeof e.localY === 'number') {
+        y = e.localY;
+      }
+      if (y < 0) y = 0;
+      if (y > 310) y = 310;
 
-    var pct = Math.round(((310 - y) * 100) / 310);
-    this.onSetVol(pct);
+      var pct = Math.round(((310 - y) * 100) / 310);
+      this.onSetVol(pct);
+    } catch (err) {}
   },
 
   onSetVol(pct) {

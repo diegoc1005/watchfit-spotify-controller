@@ -11,6 +11,10 @@ function initClient() {
   if (p2pClient) return p2pClient;
   try {
     p2pClient = new P2pClient();
+    if (!p2pClient || !p2pClient.version || p2pClient.version < 300) {
+      previewFallback = true;
+      return p2pClient;
+    }
     p2pClient.setPeerPkgName(PHONE_PKG_NAME);
     p2pClient.setPeerFingerPrint(PHONE_FINGERPRINT);
     previewFallback = false;
