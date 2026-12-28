@@ -68,7 +68,7 @@
             <image class="vol-cap-icon-low" src="/common/ic_vol_low.png"></image>
           </div>
         </div>
-        <div class="vol-touch-zones" onswipe="onVolSwipe">
+        <div class="vol-touch-zones" ontouchstart="onVolTouch" ontouchmove="onVolTouch" onswipe="onVolSwipe">
           <div class="vol-zone" onclick="onSetVol(100)"></div>
           <div class="vol-zone" onclick="onSetVol(90)"></div>
           <div class="vol-zone" onclick="onSetVol(80)"></div>

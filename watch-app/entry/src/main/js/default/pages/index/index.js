@@ -89,6 +89,8 @@ export default {
   seekDebounceId: null,
   dotsHideTimerId: null,
   crownCooldownUntil: 0,
+  lastCrownVal: 50,
+  lastVolTouchMs: 0,
   isSeekingUntil: 0,
   lyricTickCounter: 0,
 
@@ -124,18 +126,19 @@ export default {
   onCrownPageTurn(e) {
     if (!e || typeof e.value !== 'number') return;
     var val = e.value;
-    if (val === 50) return;
+    var delta = val - this.lastCrownVal;
+    this.lastCrownVal = val;
+    if (delta === 0) return;
 
-    var now = Date.now();
-    this.crownPageVal = 50;
     this.flashPageDots();
-
+    var now = Date.now();
     if (now < this.crownCooldownUntil) return;
-    this.crownCooldownUntil = now + 450;
 
-    if (this.isPlayerView && val < 50) {
+    if (this.isPlayerView && delta < 0) {
+      this.crownCooldownUntil = now + 400;
       this.openLyrics();
-    } else if (this.isLyricsView && val > 50) {
+    } else if (this.isLyricsView && delta > 0) {
+      this.crownCooldownUntil = now + 400;
       this.openPlayer();
     }
   },
@@ -399,6 +402,7 @@ export default {
     this.isControlsView = viewName === 'controls';
     this.isSearchView = viewName === 'search';
     this.crownPageVal = 50;
+    this.lastCrownVal = 50;
     this.focusCrownForCurrentView();
     if (this.isPlayerView || this.isLyricsView) {
       this.flashPageDots();
@@ -624,6 +628,33 @@ export default {
         self.dispatchCommand('SEEK', { val: targetMs });
       }, 250);
     }
+  },
+
+  onVolTouch(e) {
+    if (!e) return;
+    var now = Date.now();
+    if (now - this.lastVolTouchMs < 35) return;
+    this.lastVolTouchMs = now;
+
+    var pt = (e.touches && e.touches.length)
+      ? e.touches[0]
+      : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e);
+
+    var y = -1;
+    if (typeof pt.globalY === 'number') {
+      y = pt.globalY - 98;
+    } else if (typeof pt.localY === 'number') {
+      y = pt.localY;
+    } else if (typeof e.globalY === 'number') {
+      y = e.globalY - 98;
+    } else if (typeof e.localY === 'number') {
+      y = e.localY;
+    }
+    if (y < 0) y = 0;
+    if (y > 310) y = 310;
+
+    var pct = Math.round(((310 - y) * 100) / 310);
+    this.onSetVol(pct);
   },
 
   onSetVol(pct) {
