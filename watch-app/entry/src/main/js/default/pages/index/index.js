@@ -59,6 +59,8 @@ export default {
     // Search state
     searchQuery: '',
     searchDisplay: 'Escribe canción o artista...',
+    isNumericKb: false,
+    kbModeLabel: '123',
 
     // Synced lyrics state
     lyricPrev: 'I been tryna call',
@@ -328,7 +330,14 @@ export default {
   },
 
   openSearch() {
+    this.isNumericKb = false;
+    this.kbModeLabel = '123';
     this.setActiveView('search');
+  },
+
+  toggleKbMode() {
+    this.isNumericKb = !this.isNumericKb;
+    this.kbModeLabel = this.isNumericKb ? 'ABC' : '123';
   },
 
   onKey(ch) {
