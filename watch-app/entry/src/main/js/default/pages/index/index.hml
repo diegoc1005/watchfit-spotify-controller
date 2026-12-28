@@ -56,7 +56,7 @@
     <div class="vol-capsule-wrap">
       <div class="vol-capsule">
         <div class="vol-capsule-empty" style="height: {{ volEmptyHeight }};" onclick="onVolUp">
-          <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
+          <image class="vol-cap-icon" if="{{ showVolTopIcon }}" src="/common/ic_volume.png"></image>
         </div>
         <div class="vol-capsule-fill" style="height: {{ volFillHeight }};" onclick="onVolDown">
           <text class="vol-cap-pct">{{ volumeLabel }}</text>

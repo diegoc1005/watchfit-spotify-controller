@@ -34,6 +34,7 @@ export default {
     volumePercent: 60,
     volFillHeight: '156px',
     volEmptyHeight: '104px',
+    showVolTopIcon: true,
     progressSec: 42,
     durationSec: 215,
     progressPercent: 20,
@@ -78,6 +79,8 @@ export default {
   timerId: null,
   volDebounceId: null,
   seekDebounceId: null,
+  isSeekingUntil: 0,
+  lyricTickCounter: 0,
 
   onShow() {
     this.focusCrownForCurrentView();
@@ -118,6 +121,7 @@ export default {
 
     // Deslizar izquierda -> derecha retrocede / sale de la app
     if (e.direction === 'right') {
+      if (Date.now() < this.isSeekingUntil) return;
       if (this.isListView || this.isControlsView || this.isSearchView) {
         this.openMenu();
       } else if (this.isMenuView || this.isLyricsView || this.isVolumeView) {
@@ -167,6 +171,15 @@ export default {
         self.progressSec = self.progressSec + 1;
         self.updateProgressLabels();
       }
+      if (self.isLyricsView && self.playing && !isPreviewMode()) {
+        self.lyricTickCounter = self.lyricTickCounter + 1;
+        if (self.lyricTickCounter >= 3) {
+          self.lyricTickCounter = 0;
+          self.dispatchCommand('GET_LYRIC');
+        }
+      } else {
+        self.lyricTickCounter = 0;
+      }
     }, 1000);
   },
 
@@ -213,6 +226,7 @@ export default {
     var emptyH = totalH - fillH;
     this.volFillHeight = fillH + 'px';
     this.volEmptyHeight = emptyH + 'px';
+    this.showVolTopIcon = safe < 85;
   },
 
   applyShuffleRepeatStyles() {
@@ -505,6 +519,7 @@ export default {
 
   onSeekChange(e) {
     if (!e || typeof e.value !== 'number') return;
+    this.isSeekingUntil = Date.now() + 600;
     var pct = e.value > 100 ? 100 : (e.value < 0 ? 0 : Math.floor(e.value));
     this.progressPercent = pct;
     if (this.durationSec > 0) {

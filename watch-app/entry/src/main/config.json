@@ -42,7 +42,7 @@
       "customizeData": [
         {
           "name": "supportLists",
-          "value": "com.watchfit.spotifycontroller:YOUR_ANDROID_SHA256_FINGERPRINT"
+          "value": "com.watchfit.spotifycontroller:E4DAA0456D33754224453582036415E883CC8701401EB4D8E416C275312CA8D8"
         }
       ]
     }
