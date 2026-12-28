@@ -1,0 +1,122 @@
+<div class="container">
+  <!-- Cabecera fija simétrica -->
+  <div class="header">
+    <div class="clock-group">
+      <div class="status-dot" style="background-color: {{ statusColor }};"></div>
+      <text class="clock-text">{{ clockText }}</text>
+    </div>
+    <div class="header-actions">
+      <input class="menu-pill" style="background-color: {{ menuBtnBg }}; color: {{ menuBtnColor }};" type="button" value="{{ menuBtnLabel }}" onclick="toggleMenu" />
+      <input class="like-btn" style="background-color: {{ likeBg }}; color: {{ likeColor }};" type="button" value="♥" onclick="onLike" />
+    </div>
+  </div>
+
+  <!-- VISTA 1: REPRODUCTOR (NOW PLAYING) -->
+  <div class="view-body" if="{{ isPlayerView }}">
+    <div class="track-card">
+      <text class="device-badge" style="color: {{ statusColor }};">{{ deviceBadge }}</text>
+      <text class="track-title">{{ track }}</text>
+      <text class="track-artist">{{ artist }}</text>
+      <progress class="track-progress" type="horizontal" percent="{{ progressPercent }}"></progress>
+      <div class="time-row">
+        <text class="time-text">{{ progressText }}</text>
+        <text class="time-text-right">{{ durationText }}</text>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <input class="ctrl-btn" type="button" value="|&lt;" onclick="onPrev" />
+      <input class="play-btn" type="button" value="{{ playIcon }}" onclick="onPlayPause" />
+      <input class="ctrl-btn" type="button" value="&gt;|" onclick="onNext" />
+    </div>
+
+    <div class="volume-row">
+      <input class="vol-btn" type="button" value="-" onclick="onVolDown" />
+      <div class="vol-center">
+        <text class="vol-text">{{ volumeLabel }}</text>
+        <progress class="vol-progress" type="horizontal" percent="{{ volumePercent }}"></progress>
+      </div>
+      <input class="vol-btn" type="button" value="+" onclick="onVolUp" />
+    </div>
+  </div>
+
+  <!-- VISTA 2: MENÚ BIBLIOTECA (estilo For Spotify Controller) -->
+  <div class="view-body" if="{{ isMenuView }}">
+    <list class="menu-list">
+      <list-item class="menu-item" onclick="openSectionPlaylists">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">♪</text></div>
+          <text class="menu-label">Playlists</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+      <list-item class="menu-item" onclick="openSectionLiked">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">♥</text></div>
+          <text class="menu-label">Tus Me Gusta</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+      <list-item class="menu-item" onclick="openSectionRecent">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">R</text></div>
+          <text class="menu-label">Recientes</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+      <list-item class="menu-item" onclick="openSectionDevices">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">D</text></div>
+          <text class="menu-label">Dispositivos</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+      <list-item class="menu-item" onclick="openSectionControls">
+        <div class="menu-card">
+          <div class="icon-badge"><text class="icon-badge-text">+</text></div>
+          <text class="menu-label">Shuffle y Repeat</text>
+          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+    </list>
+  </div>
+
+  <!-- VISTA 3: LISTA DINÁMICA -->
+  <div class="view-body" if="{{ isListView }}">
+    <div class="sub-header">
+      <text class="sub-title">{{ listTitle }}</text>
+      <input class="back-btn" type="button" value="Menú" onclick="openMenu" />
+    </div>
+
+    <list class="dynamic-list">
+      <list-item class="list-row-wrap" for="{{ listItems }}" onclick="onSelectListItem($idx)">
+        <div class="list-card">
+          <div class="icon-badge"><text class="icon-badge-text">{{ listIcon }}</text></div>
+          <text class="row-name">{{ $item.n }}</text>
+        </div>
+      </list-item>
+    </list>
+
+    <input class="primary-pill" type="button" value="Actualizar" onclick="refreshCurrentList" />
+  </div>
+
+  <!-- VISTA 4: CONTROLES EXTRA -->
+  <div class="view-body" if="{{ isControlsView }}">
+    <div class="sub-header">
+      <text class="sub-title">Controles</text>
+      <input class="back-btn" type="button" value="Menú" onclick="openMenu" />
+    </div>
+
+    <div class="tiles-row">
+      <input class="tile-btn" style="background-color: {{ shuffleBg }}; color: {{ shuffleColor }};" type="button" value="{{ shuffleLabel }}" onclick="onShuffle" />
+      <input class="tile-btn" style="background-color: {{ repeatBg }}; color: {{ repeatColor }};" type="button" value="{{ repeatLabel }}" onclick="onRepeat" />
+    </div>
+
+    <div class="tiles-row">
+      <input class="tile-btn" type="button" value="Sync" onclick="onSyncNow" />
+      <input class="tile-btn" type="button" value="Ping" onclick="onPing" />
+    </div>
+
+    <text class="more-hint">{{ statusText }}</text>
+  </div>
+</div>

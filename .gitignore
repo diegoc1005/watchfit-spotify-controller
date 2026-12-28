@@ -1,0 +1,35 @@
+# Credentials, personal files & Huawei review docs
+local.properties
+agconnect-services.json
+docs/huawei-review/
+*.p12
+*.cer
+*.csr
+*.p7b
+*.jks
+*.keystore
+*.hap
+*.apk
+*.pdf
+*.xlsx
+
+# Android / Gradle
+android-companion/.gradle/
+android-companion/build/
+android-companion/app/build/
+android-companion/.idea/
+*.iml
+
+# DevEco Studio / HarmonyOS
+watch-app/.hvigor/
+watch-app/.idea/
+watch-app/build/
+watch-app/entry/build/
+watch-app/entry/.preview/
+watch-app/node_modules/
+watch-app/oh_modules/
+
+# OS & IDE
+.idea/
+.DS_Store
+Thumbs.db
