@@ -239,7 +239,7 @@ export default {
     this.volume = safe;
     this.volumePercent = safe;
     this.volumeLabel = safe + '%';
-    this.volFillHeight = Math.floor((safe * 280) / 100) + 'px';
+    this.volFillHeight = Math.floor((safe * 310) / 100) + 'px';
   },
 
   applyShuffleRepeatStyles() {
@@ -568,10 +568,10 @@ export default {
   onVolDrag(e) {
     if (!e || !e.touches || !e.touches.length) return;
     var t = e.touches[0];
-    var y = typeof t.localY === 'number' ? t.localY : (typeof t.globalY === 'number' ? (t.globalY - 82) : -1);
+    var y = typeof t.localY === 'number' ? t.localY : (typeof t.globalY === 'number' ? (t.globalY - 98) : -1);
     if (y < 0) y = 0;
-    if (y > 280) y = 280;
-    var pct = Math.round(((280 - y) * 100) / 280);
+    if (y > 310) y = 310;
+    var pct = Math.round(((310 - y) * 100) / 310);
     this.updateVolumeCapsule(pct);
     var targetVal = this.volume;
     var self = this;

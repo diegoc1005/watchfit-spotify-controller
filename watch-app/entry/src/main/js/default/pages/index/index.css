@@ -254,19 +254,19 @@
 
 .vol-capsule-wrap {
   width: 356px;
-  height: 292px;
+  height: 368px;
   justify-content: center;
   align-items: center;
 }
 
 .vol-stack {
-  width: 128px;
-  height: 280px;
+  width: 136px;
+  height: 310px;
 }
 
 .vol-bg-rect {
-  width: 128px;
-  height: 280px;
+  width: 136px;
+  height: 310px;
   background-color: #1c2434;
   flex-direction: column;
   justify-content: flex-end;
@@ -274,49 +274,49 @@
 }
 
 .vol-fill-rect {
-  width: 128px;
+  width: 136px;
   background-color: #1db954;
 }
 
 .vol-mask-img {
-  width: 128px;
-  height: 280px;
+  width: 136px;
+  height: 310px;
 }
 
 .vol-touch-layer {
-  width: 128px;
-  height: 280px;
+  width: 136px;
+  height: 310px;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
 }
 
 .vol-touch-top {
-  width: 128px;
-  height: 140px;
+  width: 136px;
+  height: 155px;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: 28px;
+  padding-top: 32px;
 }
 
 .vol-touch-bottom {
-  width: 128px;
-  height: 140px;
+  width: 136px;
+  height: 155px;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-bottom: 26px;
+  padding-bottom: 30px;
 }
 
 .vol-cap-icon {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
 }
 
 .vol-cap-icon-low {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
 }
 
 .vol-footer-row {
@@ -344,11 +344,11 @@
   block-color: #ffffff;
 }
 
-.lyrics-card {
-  width: 356px;
-  height: 296px;
-  border-radius: 24px;
-  background-color: #12161f;
+.lyrics-full {
+  width: 376px;
+  height: 386px;
+  border-radius: 26px;
+  background-color: #11151e;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -357,27 +357,27 @@
 }
 
 .lyric-prev {
-  width: 320px;
-  height: 64px;
-  font-size: 19px;
+  width: 344px;
+  height: 82px;
+  font-size: 22px;
   color: #687083;
   text-align: center;
 }
 
 .lyric-curr {
-  width: 320px;
-  height: 112px;
-  font-size: 26px;
+  width: 344px;
+  height: 146px;
+  font-size: 32px;
   color: #ffffff;
   text-align: center;
-  margin-top: 8px;
-  margin-bottom: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 .lyric-next {
-  width: 320px;
-  height: 64px;
-  font-size: 19px;
+  width: 344px;
+  height: 82px;
+  font-size: 22px;
   color: #9ca3b4;
   text-align: center;
 }

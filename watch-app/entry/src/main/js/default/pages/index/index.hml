@@ -62,24 +62,20 @@
         </div>
         <image class="vol-mask-img" src="/common/vol_mask.png"></image>
         <div class="vol-touch-layer" ontouchstart="onVolDrag" ontouchmove="onVolDrag">
-          <div class="vol-touch-top" onclick="onVolUp">
+          <div class="vol-touch-top">
             <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
           </div>
-          <div class="vol-touch-bottom" onclick="onVolDown">
+          <div class="vol-touch-bottom">
             <image class="vol-cap-icon-low" src="/common/ic_vol_low.png"></image>
           </div>
         </div>
       </stack>
     </div>
 
-    <div class="vol-footer-row">
-      <input class="vol-step-btn" type="button" value="-" onclick="onVolDown" />
-      <slider ref="volumeCrownSlider" class="vol-crown-slider" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
-      <input class="vol-step-btn" type="button" value="+" onclick="onVolUp" />
-    </div>
+    <slider ref="volumeCrownSlider" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
-  <!-- VISTA 3: LETRA SINCRONIZADA (DESLIZAR DESDE PLAYER) -->
+  <!-- VISTA 3: LETRA SINCRONIZADA (PANTALLA COMPLETA) -->
   <div class="full-body" if="{{ isLyricsView }}">
     <div class="sub-header">
       <div class="circle-back" onclick="openPlayer">
@@ -88,22 +84,10 @@
       <text class="sub-title">{{ track }}</text>
     </div>
 
-    <div class="lyrics-card">
+    <div class="lyrics-full">
       <text class="lyric-prev">{{ lyricPrev }}</text>
       <text class="lyric-curr">{{ lyricCurr }}</text>
       <text class="lyric-next">{{ lyricNext }}</text>
-    </div>
-
-    <div class="mini-controls">
-      <div class="mini-ctrl" onclick="onPrev">
-        <image class="mini-ctrl-img" src="/common/ic_prev_btn.png"></image>
-      </div>
-      <div class="mini-play" onclick="onPlayPause">
-        <image class="mini-play-img" src="{{ playIconSrc }}"></image>
-      </div>
-      <div class="mini-ctrl" onclick="onNext">
-        <image class="mini-ctrl-img" src="/common/ic_next_btn.png"></image>
-      </div>
     </div>
   </div>
 
