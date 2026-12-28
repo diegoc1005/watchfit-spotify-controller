@@ -46,7 +46,9 @@
   <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
   <div class="full-body" if="{{ isVolumeView }}">
     <div class="sub-header">
-      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
+      <div class="circle-back" onclick="openPlayer">
+        <image class="back-img" src="/common/ic_back_btn.png"></image>
+      </div>
       <text class="sub-title-center">Volumen</text>
       <text class="vol-badge">{{ volumeLabel }}</text>
     </div>
@@ -74,7 +76,9 @@
   <!-- VISTA 3: LETRA SINCRONIZADA (DESLIZAR DESDE PLAYER) -->
   <div class="full-body" if="{{ isLyricsView }}">
     <div class="sub-header">
-      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
+      <div class="circle-back" onclick="openPlayer">
+        <image class="back-img" src="/common/ic_back_btn.png"></image>
+      </div>
       <text class="sub-title">{{ track }}</text>
     </div>
 
@@ -100,7 +104,9 @@
   <!-- VISTA 4: MENÚ BIBLIOTECA (ÍCONOS VERDES ESTILO SPOTIFY WATCH) -->
   <div class="full-body" if="{{ isMenuView }}">
     <div class="sub-header">
-      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
+      <div class="circle-back" onclick="openPlayer">
+        <image class="back-img" src="/common/ic_back_btn.png"></image>
+      </div>
       <text class="sub-title">Biblioteca</text>
     </div>
 
@@ -147,7 +153,9 @@
   <!-- VISTA 5: LISTA DINÁMICA -->
   <div class="full-body" if="{{ isListView }}">
     <div class="sub-header">
-      <input class="circle-back" type="button" value="&lt;" onclick="openMenu" />
+      <div class="circle-back" onclick="openMenu">
+        <image class="back-img" src="/common/ic_back_btn.png"></image>
+      </div>
       <text class="sub-title">{{ listTitle }}</text>
     </div>
 
@@ -166,7 +174,9 @@
   <!-- VISTA 6: CONTROLES EXTRA -->
   <div class="full-body" if="{{ isControlsView }}">
     <div class="sub-header">
-      <input class="circle-back" type="button" value="&lt;" onclick="openMenu" />
+      <div class="circle-back" onclick="openMenu">
+        <image class="back-img" src="/common/ic_back_btn.png"></image>
+      </div>
       <text class="sub-title">Controles</text>
     </div>
 
