@@ -96,6 +96,7 @@ export default {
   lastVolTouchMs: 0,
   isSeekingUntil: 0,
   lyricTickCounter: 0,
+  autoSyncSentForEnd: false,
 
   onShow() {
     this.focusCrownForCurrentView();
@@ -279,13 +280,21 @@ export default {
 
     this.timerId = setInterval(function () {
       self.updateClock();
-      if (self.playing && self.durationSec > 0 && self.progressSec < self.durationSec) {
-        self.progressSec = self.progressSec + 1;
-        self.updateProgressLabels();
+      if (self.playing && self.durationSec > 0) {
+        if (self.progressSec < self.durationSec) {
+          self.progressSec = self.progressSec + 1;
+          self.updateProgressLabels();
+          self.autoSyncSentForEnd = false;
+        } else if (!self.autoSyncSentForEnd && !isPreviewMode()) {
+          self.autoSyncSentForEnd = true;
+          setTimeout(function () {
+            self.dispatchCommand('SYNC');
+          }, 1500);
+        }
       }
       if (self.isLyricsView && self.playing && !isPreviewMode()) {
         self.lyricTickCounter = self.lyricTickCounter + 1;
-        if (self.lyricTickCounter >= 3) {
+        if (self.lyricTickCounter >= 2) {
           self.lyricTickCounter = 0;
           self.dispatchCommand('GET_LYRIC');
         }
@@ -400,10 +409,15 @@ export default {
 
       if (typeof msg.volume === 'number' && msg.volume >= 0) {
         this.updateVolumeCapsule(msg.volume);
+        if (this.isVolumeView) {
+          this.crownPageVal = this.volume;
+          this.lastCrownVal = this.volume;
+        }
       }
 
       if (typeof msg.prog === 'number') this.progressSec = msg.prog;
       if (typeof msg.dur === 'number') this.durationSec = msg.dur;
+      this.autoSyncSentForEnd = false;
       this.updateProgressLabels();
 
       this.shuffle = Boolean(msg.shuf);
@@ -711,44 +725,16 @@ export default {
 
   onSetVol(pct) {
     this.updateVolumeCapsule(pct);
+    if (this.isVolumeView) {
+      this.crownPageVal = this.volume;
+      this.lastCrownVal = this.volume;
+    }
     var targetVal = this.volume;
     var self = this;
     if (this.volDebounceId) clearTimeout(this.volDebounceId);
     this.volDebounceId = setTimeout(function () {
       self.dispatchCommand('VOL_SET', { val: targetVal });
     }, 180);
-  },
-
-  onVolSwipe(e) {
-    if (!e || !e.direction) return;
-    if (e.direction === 'up') {
-      this.onSetVol(this.volume + 20);
-    } else if (e.direction === 'down') {
-      this.onSetVol(this.volume - 20);
-    } else if (e.direction === 'right') {
-      this.openPlayer();
-    }
-  },
-
-  onVolumeSliderChange(e) {
-    if (!e || typeof e.value !== 'number') return;
-    this.updateVolumeCapsule(e.value);
-    var targetVal = this.volume;
-    var self = this;
-    if (this.volDebounceId) clearTimeout(this.volDebounceId);
-    this.volDebounceId = setTimeout(function () {
-      self.dispatchCommand('VOL_SET', { val: targetVal });
-    }, 250);
-  },
-
-  onVolUp() {
-    this.updateVolumeCapsule(this.volume + 10);
-    this.dispatchCommand('VOL_UP');
-  },
-
-  onVolDown() {
-    this.updateVolumeCapsule(this.volume - 10);
-    this.dispatchCommand('VOL_DOWN');
   },
 
   onShuffle() {

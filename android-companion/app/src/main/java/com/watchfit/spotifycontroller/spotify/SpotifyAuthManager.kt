@@ -6,6 +6,8 @@ import android.util.Base64
 import androidx.browser.customtabs.CustomTabsIntent
 import com.watchfit.spotifycontroller.BuildConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
@@ -18,6 +20,7 @@ class SpotifyAuthManager(context: Context) {
 
     private val prefs = context.getSharedPreferences("spotify_auth", Context.MODE_PRIVATE)
     private val httpClient = OkHttpClient()
+    private val tokenMutex = Mutex()
 
     companion object {
         private const val AUTH_URL = "https://accounts.spotify.com/authorize"
@@ -91,29 +94,37 @@ class SpotifyAuthManager(context: Context) {
     }
 
     suspend fun getValidAccessToken(): String? = withContext(Dispatchers.IO) {
-        val accessToken = prefs.getString(KEY_ACCESS_TOKEN, null)
-        val expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0L)
-        if (!accessToken.isNullOrBlank() && System.currentTimeMillis() < expiresAt - 60_000L) {
-            return@withContext accessToken
+        val cached = prefs.getString(KEY_ACCESS_TOKEN, null)
+        val cachedExp = prefs.getLong(KEY_EXPIRES_AT, 0L)
+        if (!cached.isNullOrBlank() && System.currentTimeMillis() < cachedExp - 60_000L) {
+            return@withContext cached
         }
 
-        val refreshToken = prefs.getString(KEY_REFRESH_TOKEN, null) ?: return@withContext null
-        val body = FormBody.Builder()
-            .add("client_id", BuildConfig.SPOTIFY_CLIENT_ID)
-            .add("grant_type", "refresh_token")
-            .add("refresh_token", refreshToken)
-            .build()
+        tokenMutex.withLock {
+            val accessToken = prefs.getString(KEY_ACCESS_TOKEN, null)
+            val expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0L)
+            if (!accessToken.isNullOrBlank() && System.currentTimeMillis() < expiresAt - 60_000L) {
+                return@withLock accessToken
+            }
 
-        val request = Request.Builder()
-            .url(TOKEN_URL)
-            .post(body)
-            .build()
+            val refreshToken = prefs.getString(KEY_REFRESH_TOKEN, null) ?: return@withLock null
+            val body = FormBody.Builder()
+                .add("client_id", BuildConfig.SPOTIFY_CLIENT_ID)
+                .add("grant_type", "refresh_token")
+                .add("refresh_token", refreshToken)
+                .build()
 
-        httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) return@withContext null
-            val raw = response.body?.string().orEmpty()
-            saveTokenResponse(JSONObject(raw))
-            prefs.getString(KEY_ACCESS_TOKEN, null)
+            val request = Request.Builder()
+                .url(TOKEN_URL)
+                .post(body)
+                .build()
+
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withLock null
+                val raw = response.body?.string().orEmpty()
+                saveTokenResponse(JSONObject(raw))
+                prefs.getString(KEY_ACCESS_TOKEN, null)
+            }
         }
     }
 

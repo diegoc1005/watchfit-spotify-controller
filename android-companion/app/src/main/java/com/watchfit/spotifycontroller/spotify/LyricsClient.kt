@@ -20,6 +20,8 @@ class LyricsClient {
     private val cache = ConcurrentHashMap<String, List<LyricLine>>()
     private val lineRegex = Regex("""\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?]\s*(.*)""")
 
+    private val suffixRegex = Regex("""(\s*[\(\[].*?(feat\.|ft\.|with|remaster|live|radio edit|version|edit|deluxe).*?[\)\]]|\s*-\s*(remaster|live|radio edit|mono|stereo|single|bonus|deluxe|acoustic|version).*$)""", RegexOption.IGNORE_CASE)
+
     suspend fun getSyncedLyrics(track: String, artist: String, durationSec: Int = 0): List<LyricLine> =
         withContext(Dispatchers.IO) {
             val cleanTrack = track.trim()
@@ -29,9 +31,20 @@ class LyricsClient {
             val key = "${primaryArtist.lowercase()}|${cleanTrack.lowercase()}"
             cache[key]?.let { return@withContext it }
 
-            val direct = fetchDirect(cleanTrack, primaryArtist, durationSec)
-            val result = if (direct.isNotEmpty()) direct else fetchBySearch(cleanTrack, primaryArtist)
-            cache[key] = result
+            var result = fetchDirect(cleanTrack, primaryArtist, durationSec)
+            if (result.isEmpty()) {
+                val stripped = cleanTrack.replace(suffixRegex, "").trim()
+                if (stripped.isNotBlank() && stripped != cleanTrack) {
+                    result = fetchDirect(stripped, primaryArtist, durationSec)
+                }
+                if (result.isEmpty()) {
+                    val searchTrack = if (stripped.isNotBlank()) stripped else cleanTrack
+                    result = fetchBySearch(searchTrack, primaryArtist)
+                }
+            }
+            if (result.isNotEmpty()) {
+                cache[key] = result
+            }
             result
         }
 

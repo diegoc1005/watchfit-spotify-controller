@@ -353,31 +353,6 @@
   height: 42px;
 }
 
-.vol-footer-row {
-  width: 320px;
-  height: 54px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.vol-step-btn {
-  width: 66px;
-  height: 46px;
-  border-radius: 23px;
-  background-color: #1c2230;
-  color: #ffffff;
-  font-size: 28px;
-}
-
-.vol-crown-slider {
-  width: 164px;
-  height: 28px;
-  color: #252c3b;
-  selected-color: #1db954;
-  block-color: #ffffff;
-}
-
 .lyrics-full {
   width: 380px;
   height: 438px;
@@ -414,28 +389,6 @@
   font-size: 25px;
   color: #9ca3b4;
   text-align: center;
-}
-
-.mini-controls {
-  width: 272px;
-  height: 66px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.mini-ctrl {
-  width: 56px;
-  height: 56px;
-  border-radius: 28px;
-  background-color: #1c212d;
-  justify-content: center;
-  align-items: center;
-}
-
-.mini-ctrl-img {
-  width: 28px;
-  height: 28px;
 }
 
 .mini-play {

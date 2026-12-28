@@ -134,8 +134,9 @@ class WatchBridgeService : Service() {
         }
     }
 
-    private fun sendAlbumCoverIfChanged(artUrl: String?) {
-        if (connectedWatchName == null || artUrl.isNullOrBlank() || artUrl == lastSentCoverUrl) return
+    private fun sendAlbumCoverIfChanged(artUrl: String?, force: Boolean = false) {
+        if (connectedWatchName == null || artUrl.isNullOrBlank()) return
+        if (!force && artUrl == lastSentCoverUrl) return
         lastSentCoverUrl = artUrl
 
         serviceScope.launch {
@@ -314,7 +315,7 @@ class WatchBridgeService : Service() {
 
             result.onSuccess { state ->
                 wearBridge.sendJson(Protocol.encodeState(state))
-                sendAlbumCoverIfChanged(state.albumArtUrl)
+                sendAlbumCoverIfChanged(state.albumArtUrl, force = (watchCmd.cmd == Protocol.CMD_SYNC))
                 onPlaybackUpdatedListener?.invoke(state)
             }.onFailure { err ->
                 val msg = err.message ?: "Error Spotify"

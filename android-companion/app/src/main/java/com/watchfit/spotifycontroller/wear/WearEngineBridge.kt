@@ -31,6 +31,7 @@ class WearEngineBridge(
     }
 
     private var connectedDevice: Device? = null
+    private var receiverRegistered: Boolean = false
 
     private val receiver = Receiver { message ->
         val payload = message?.data?.toString(Charsets.UTF_8).orEmpty()
@@ -82,15 +83,25 @@ class WearEngineBridge(
     }
 
     private fun registerMessageReceiver(device: Device) {
+        if (receiverRegistered) {
+            p2pClient.unregisterReceiver(receiver)
+            receiverRegistered = false
+        }
         p2pClient.registerReceiver(device, receiver)
-            .addOnSuccessListener { onLog("Escuchando comandos del Watch Fit 5") }
+            .addOnSuccessListener {
+                receiverRegistered = true
+                onLog("Escuchando comandos del Watch Fit 5")
+            }
             .addOnFailureListener { e -> onLog("Error al registrar receiver P2P: ${e.message}") }
     }
 
     fun sendJson(json: String) {
         val device = connectedDevice
         if (device == null) {
-            onLog("No hay reloj conectado para enviar: $json")
+            onLog("Sin reloj en caché, intentando reconectar...")
+            connectWatch { name ->
+                if (name != null) sendJson(json)
+            }
             return
         }
 
@@ -133,6 +144,10 @@ class WearEngineBridge(
     }
 
     fun unregister() {
-        p2pClient.unregisterReceiver(receiver)
+        if (receiverRegistered) {
+            p2pClient.unregisterReceiver(receiver)
+            receiverRegistered = false
+        }
+        connectedDevice = null
     }
 }
