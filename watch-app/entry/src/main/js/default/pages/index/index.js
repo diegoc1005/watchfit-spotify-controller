@@ -346,16 +346,15 @@ export default {
     this.searchDisplay = this.searchQuery;
   },
 
-  onKeyOpenParen() {
-    this.onKey('(');
+  onSpace() {
+    this.onKey(' ');
   },
 
-  onKeyCloseParen() {
-    this.onKey(')');
-  },
-
-  onKeyComma() {
-    this.onKey(',');
+  onSymIdx(idx) {
+    var syms = ['1','2','3','4','5','6','7','8','9','0','-','/',':','(',')','@','#','+','*','.',',','?','!','_','$','&'];
+    if (idx >= 0 && idx < syms.length) {
+      this.onKey(syms[idx]);
+    }
   },
 
   onBackspace() {

@@ -256,43 +256,43 @@
 
     <div class="kb-wrap" if="{{ isNumericKb }}">
       <div class="kb-row-10">
-        <input class="kb-key-10" type="button" value="1" onclick="onKey('1')" />
-        <input class="kb-key-10" type="button" value="2" onclick="onKey('2')" />
-        <input class="kb-key-10" type="button" value="3" onclick="onKey('3')" />
-        <input class="kb-key-10" type="button" value="4" onclick="onKey('4')" />
-        <input class="kb-key-10" type="button" value="5" onclick="onKey('5')" />
-        <input class="kb-key-10" type="button" value="6" onclick="onKey('6')" />
-        <input class="kb-key-10" type="button" value="7" onclick="onKey('7')" />
-        <input class="kb-key-10" type="button" value="8" onclick="onKey('8')" />
-        <input class="kb-key-10" type="button" value="9" onclick="onKey('9')" />
-        <input class="kb-key-10" type="button" value="0" onclick="onKey('0')" />
+        <input class="kb-key-10" type="button" value="1" onclick="onSymIdx(0)" />
+        <input class="kb-key-10" type="button" value="2" onclick="onSymIdx(1)" />
+        <input class="kb-key-10" type="button" value="3" onclick="onSymIdx(2)" />
+        <input class="kb-key-10" type="button" value="4" onclick="onSymIdx(3)" />
+        <input class="kb-key-10" type="button" value="5" onclick="onSymIdx(4)" />
+        <input class="kb-key-10" type="button" value="6" onclick="onSymIdx(5)" />
+        <input class="kb-key-10" type="button" value="7" onclick="onSymIdx(6)" />
+        <input class="kb-key-10" type="button" value="8" onclick="onSymIdx(7)" />
+        <input class="kb-key-10" type="button" value="9" onclick="onSymIdx(8)" />
+        <input class="kb-key-10" type="button" value="0" onclick="onSymIdx(9)" />
       </div>
       <div class="kb-row-9">
-        <input class="kb-key-9" type="button" value="-" onclick="onKey('-')" />
-        <input class="kb-key-9" type="button" value="/" onclick="onKey('/')" />
-        <input class="kb-key-9" type="button" value=":" onclick="onKey(':')" />
-        <input class="kb-key-9" type="button" value="(" onclick="onKeyOpenParen" />
-        <input class="kb-key-9" type="button" value=")" onclick="onKeyCloseParen" />
-        <input class="kb-key-9" type="button" value="@" onclick="onKey('@')" />
-        <input class="kb-key-9" type="button" value="#" onclick="onKey('#')" />
-        <input class="kb-key-9" type="button" value="+" onclick="onKey('+')" />
-        <input class="kb-key-9" type="button" value="*" onclick="onKey('*')" />
+        <input class="kb-key-9" type="button" value="-" onclick="onSymIdx(10)" />
+        <input class="kb-key-9" type="button" value="/" onclick="onSymIdx(11)" />
+        <input class="kb-key-9" type="button" value=":" onclick="onSymIdx(12)" />
+        <input class="kb-key-9" type="button" value="(" onclick="onSymIdx(13)" />
+        <input class="kb-key-9" type="button" value=")" onclick="onSymIdx(14)" />
+        <input class="kb-key-9" type="button" value="@" onclick="onSymIdx(15)" />
+        <input class="kb-key-9" type="button" value="#" onclick="onSymIdx(16)" />
+        <input class="kb-key-9" type="button" value="+" onclick="onSymIdx(17)" />
+        <input class="kb-key-9" type="button" value="*" onclick="onSymIdx(18)" />
       </div>
       <div class="kb-row-8">
-        <input class="kb-key-8" type="button" value="." onclick="onKey('.')" />
-        <input class="kb-key-8" type="button" value="," onclick="onKeyComma" />
-        <input class="kb-key-8" type="button" value="?" onclick="onKey('?')" />
-        <input class="kb-key-8" type="button" value="!" onclick="onKey('!')" />
-        <input class="kb-key-8" type="button" value="_" onclick="onKey('_')" />
-        <input class="kb-key-8" type="button" value="$" onclick="onKey('$')" />
-        <input class="kb-key-8" type="button" value="&amp;" onclick="onKey('&amp;')" />
+        <input class="kb-key-8" type="button" value="." onclick="onSymIdx(19)" />
+        <input class="kb-key-8" type="button" value="," onclick="onSymIdx(20)" />
+        <input class="kb-key-8" type="button" value="?" onclick="onSymIdx(21)" />
+        <input class="kb-key-8" type="button" value="!" onclick="onSymIdx(22)" />
+        <input class="kb-key-8" type="button" value="_" onclick="onSymIdx(23)" />
+        <input class="kb-key-8" type="button" value="$" onclick="onSymIdx(24)" />
+        <input class="kb-key-8" type="button" value="&amp;" onclick="onSymIdx(25)" />
         <input class="kb-key-del" type="button" value="&lt;" onclick="onBackspace" />
       </div>
     </div>
 
     <div class="search-actions">
       <input class="mode-btn" type="button" value="{{ kbModeLabel }}" onclick="toggleKbMode" />
-      <input class="space-btn" type="button" value="Espacio" onclick="onKey(' ')" />
+      <input class="space-btn" type="button" value="Espacio" onclick="onSpace" />
       <input class="clear-btn" type="button" value="X" onclick="onClearSearch" />
       <input class="go-search-btn" type="button" value="Buscar" onclick="onSubmitSearch" />
     </div>
