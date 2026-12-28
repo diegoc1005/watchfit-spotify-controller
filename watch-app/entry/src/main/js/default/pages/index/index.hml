@@ -49,27 +49,25 @@
       <div class="circle-back" onclick="openPlayer">
         <image class="back-img" src="/common/ic_back_btn.png"></image>
       </div>
-      <text class="sub-title-center">Volumen</text>
+      <text class="sub-title-center">Música</text>
       <text class="vol-badge">{{ volumeLabel }}</text>
     </div>
 
     <div class="vol-capsule-wrap">
-      <div class="vol-meter-card">
-        <div class="vol-bars-top" onclick="onVolUp">
-          <div class="vol-bar" style="background-color: {{ vb10 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb9 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb8 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb7 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb6 }};"></div>
+      <stack class="vol-stack">
+        <div class="vol-bg-rect">
+          <div class="vol-fill-rect" style="height: {{ volFillHeight }};"></div>
         </div>
-        <div class="vol-bars-bottom" onclick="onVolDown">
-          <div class="vol-bar" style="background-color: {{ vb5 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb4 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb3 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb2 }};"></div>
-          <div class="vol-bar" style="background-color: {{ vb1 }};"></div>
+        <image class="vol-mask-img" src="/common/vol_mask.png"></image>
+        <div class="vol-touch-layer">
+          <div class="vol-touch-top" onclick="onVolUp">
+            <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
+          </div>
+          <div class="vol-touch-bottom" onclick="onVolDown">
+            <image class="vol-cap-icon-low" src="/common/ic_vol_low.png"></image>
+          </div>
         </div>
-      </div>
+      </stack>
     </div>
 
     <div class="vol-footer-row">
