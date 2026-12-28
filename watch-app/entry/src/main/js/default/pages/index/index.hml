@@ -59,7 +59,7 @@
           <div class="vol-fill-rect" style="height: {{ volFillHeight }};"></div>
         </div>
         <image class="vol-mask-img" src="/common/vol_mask.png"></image>
-        <div class="vol-touch-layer">
+        <div class="vol-touch-layer" ontouchstart="onVolDrag" ontouchmove="onVolDrag">
           <div class="vol-touch-top" onclick="onVolUp">
             <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
           </div>

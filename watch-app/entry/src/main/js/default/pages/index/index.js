@@ -526,6 +526,22 @@ export default {
     }
   },
 
+  onVolDrag(e) {
+    if (!e || !e.touches || !e.touches.length) return;
+    var t = e.touches[0];
+    var y = typeof t.localY === 'number' ? t.localY : (typeof t.globalY === 'number' ? (t.globalY - 82) : -1);
+    if (y < 0) y = 0;
+    if (y > 280) y = 280;
+    var pct = Math.round(((280 - y) * 100) / 280);
+    this.updateVolumeCapsule(pct);
+    var targetVal = this.volume;
+    var self = this;
+    if (this.volDebounceId) clearTimeout(this.volDebounceId);
+    this.volDebounceId = setTimeout(function () {
+      self.dispatchCommand('VOL_SET', { val: targetVal });
+    }, 220);
+  },
+
   onVolumeSliderChange(e) {
     if (!e || typeof e.value !== 'number') return;
     this.updateVolumeCapsule(e.value);

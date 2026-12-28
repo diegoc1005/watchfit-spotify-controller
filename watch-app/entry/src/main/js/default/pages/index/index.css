@@ -270,17 +270,19 @@
 .vol-touch-top {
   width: 128px;
   height: 140px;
+  flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: 30px;
+  padding-top: 28px;
 }
 
 .vol-touch-bottom {
   width: 128px;
   height: 140px;
+  flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-bottom: 28px;
+  padding-bottom: 26px;
 }
 
 .vol-cap-icon {
