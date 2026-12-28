@@ -174,7 +174,7 @@
 }
 
 .full-body {
-  width: 356px;
+  width: 384px;
   height: 444px;
   flex-direction: column;
   justify-content: space-between;
@@ -544,71 +544,71 @@
 }
 
 .kb-wrap {
-  width: 356px;
-  height: 196px;
+  width: 384px;
+  height: 204px;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
 }
 
 .kb-row-10 {
-  width: 356px;
-  height: 58px;
+  width: 384px;
+  height: 62px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
 .kb-row-9 {
-  width: 344px;
-  height: 58px;
+  width: 372px;
+  height: 62px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
 .kb-row-8 {
-  width: 344px;
-  height: 58px;
+  width: 372px;
+  height: 62px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
 .kb-key-10 {
-  width: 33px;
-  height: 54px;
-  border-radius: 10px;
+  width: 36px;
+  height: 58px;
+  border-radius: 11px;
   background-color: #1c2230;
   color: #ffffff;
-  font-size: 19px;
+  font-size: 25px;
 }
 
 .kb-key-9 {
-  width: 35px;
-  height: 54px;
-  border-radius: 10px;
+  width: 39px;
+  height: 58px;
+  border-radius: 11px;
   background-color: #1c2230;
   color: #ffffff;
-  font-size: 19px;
+  font-size: 26px;
 }
 
 .kb-key-8 {
-  width: 40px;
-  height: 54px;
-  border-radius: 10px;
+  width: 44px;
+  height: 58px;
+  border-radius: 11px;
   background-color: #1c2230;
   color: #ffffff;
-  font-size: 19px;
+  font-size: 26px;
 }
 
 .kb-key-del {
-  width: 44px;
-  height: 54px;
-  border-radius: 10px;
+  width: 46px;
+  height: 58px;
+  border-radius: 11px;
   background-color: #143622;
   color: #1db954;
-  font-size: 20px;
+  font-size: 26px;
 }
 
 .search-actions {

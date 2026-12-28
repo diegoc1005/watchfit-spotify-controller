@@ -86,24 +86,41 @@ export default {
     this.focusCrownForCurrentView();
   },
 
+  onHide() {
+    this.releaseAllCrownFocus();
+  },
+
+  releaseAllCrownFocus() {
+    var refs = ['crownVolProxy', 'volumeCrownSlider', 'menuList', 'dynamicList'];
+    for (var i = 0; i < refs.length; i++) {
+      try {
+        var el = this.$refs && this.$refs[refs[i]];
+        if (el && el.rotation) {
+          el.rotation({ focus: false });
+        }
+      } catch (e) {}
+    }
+  },
+
   focusCrownForCurrentView() {
     var self = this;
     var applyFocus = function () {
+      self.releaseAllCrownFocus();
       try {
-        var targetId = null;
-        if (self.isPlayerView) targetId = 'crownVolProxy';
-        else if (self.isVolumeView) targetId = 'volumeCrownSlider';
-        else if (self.isMenuView) targetId = 'menuList';
-        else if (self.isListView) targetId = 'dynamicList';
-        if (!targetId) return;
-        var el = self.$element(targetId);
+        var targetRef = null;
+        if (self.isPlayerView) targetRef = 'crownVolProxy';
+        else if (self.isVolumeView) targetRef = 'volumeCrownSlider';
+        else if (self.isMenuView) targetRef = 'menuList';
+        else if (self.isListView) targetRef = 'dynamicList';
+        if (!targetRef) return;
+        var el = self.$refs && self.$refs[targetRef];
         if (el && el.rotation) {
           el.rotation({ focus: true });
         }
       } catch (e) {}
     };
-    setTimeout(applyFocus, 180);
-    setTimeout(applyFocus, 420);
+    setTimeout(applyFocus, 150);
+    setTimeout(applyFocus, 380);
   },
 
   onSwipe(e) {
