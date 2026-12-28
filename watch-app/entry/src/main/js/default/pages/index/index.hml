@@ -37,9 +37,6 @@
         <image class="vol-icon-img" src="/common/ic_volume.png"></image>
       </div>
     </div>
-
-    <!-- Proxy para que la corona giratoria baje a la pestaña de Letra -->
-    <slider ref="crownPageProxy" class="crown-proxy" min="0" max="100" value="{{ crownPageVal }}" onchange="onCrownPageTurn"></slider>
   </div>
 
   <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
@@ -82,8 +79,6 @@
         </div>
       </stack>
     </div>
-
-    <slider ref="volumeCrownSlider" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
   <!-- VISTA 3: LETRA SINCRONIZADA (PANTALLA COMPLETA SIN ENCABEZADO) -->
@@ -93,8 +88,6 @@
       <text class="lyric-curr">{{ lyricCurr }}</text>
       <text class="lyric-next">{{ lyricNext }}</text>
     </div>
-
-    <slider ref="lyricsCrownProxy" class="crown-proxy" min="0" max="100" value="{{ crownPageVal }}" onchange="onCrownPageTurn"></slider>
   </div>
 
   <!-- VISTA 4: MENÚ BIBLIOTECA (ÍCONOS VERDES ESTILO SPOTIFY WATCH) -->
@@ -287,6 +280,9 @@
       <input class="go-search-btn" type="button" value="Buscar" onclick="onSubmitSearch" />
     </div>
   </div>
+
+  <!-- Proxy persistente de corona giratoria (nunca se desmonta al cambiar vista) -->
+  <slider ref="globalCrownSlider" class="crown-proxy" min="0" max="100" value="{{ crownPageVal }}" onchange="onGlobalCrownChange"></slider>
 </div>
 
 <!-- Indicador lateral derecho de pestañas (Player / Letra) auto-ocultable -->

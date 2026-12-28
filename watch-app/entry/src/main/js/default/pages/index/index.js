@@ -88,6 +88,9 @@ export default {
   volDebounceId: null,
   seekDebounceId: null,
   dotsHideTimerId: null,
+  crownFocusTimer1: null,
+  crownFocusTimer2: null,
+  activeCrownRef: null,
   crownCooldownUntil: 0,
   lastCrownVal: 50,
   lastVolTouchMs: 0,
@@ -102,7 +105,7 @@ export default {
   },
 
   onHide() {
-    this.releaseAllCrownFocus();
+    this.releaseCurrentCrownFocus();
   },
 
   flashPageDots() {
@@ -123,58 +126,94 @@ export default {
     }, 1800);
   },
 
-  onCrownPageTurn(e) {
+  onGlobalCrownChange(e) {
     if (!e || typeof e.value !== 'number') return;
     var val = e.value;
+
+    if (this.isVolumeView) {
+      this.lastCrownVal = val;
+      this.updateVolumeCapsule(val);
+      var targetVal = this.volume;
+      var self = this;
+      if (this.volDebounceId) clearTimeout(this.volDebounceId);
+      this.volDebounceId = setTimeout(function () {
+        self.dispatchCommand('VOL_SET', { val: targetVal });
+      }, 220);
+      return;
+    }
+
     var delta = val - this.lastCrownVal;
     this.lastCrownVal = val;
     if (delta === 0) return;
 
-    this.flashPageDots();
-    var now = Date.now();
-    if (now < this.crownCooldownUntil) return;
+    if (this.isPlayerView || this.isLyricsView) {
+      this.flashPageDots();
+      var now = Date.now();
+      if (now < this.crownCooldownUntil) return;
 
-    if (this.isPlayerView && delta < 0) {
-      this.crownCooldownUntil = now + 400;
-      this.openLyrics();
-    } else if (this.isLyricsView && delta > 0) {
-      this.crownCooldownUntil = now + 400;
-      this.openPlayer();
+      if (this.isPlayerView && delta < 0) {
+        this.crownCooldownUntil = now + 400;
+        var selfDown = this;
+        setTimeout(function () {
+          selfDown.openLyrics();
+        }, 16);
+      } else if (this.isLyricsView && delta > 0) {
+        this.crownCooldownUntil = now + 400;
+        var selfUp = this;
+        setTimeout(function () {
+          selfUp.openPlayer();
+        }, 16);
+      }
     }
   },
 
-  releaseAllCrownFocus() {
-    var refs = ['crownPageProxy', 'lyricsCrownProxy', 'volumeCrownSlider', 'menuList', 'dynamicList'];
-    for (var i = 0; i < refs.length; i++) {
-      try {
-        var el = this.$refs && this.$refs[refs[i]];
-        if (el && el.rotation) {
-          el.rotation({ focus: false });
-        }
-      } catch (e) {}
+  releaseCurrentCrownFocus() {
+    if (this.crownFocusTimer1) {
+      clearTimeout(this.crownFocusTimer1);
+      this.crownFocusTimer1 = null;
     }
+    if (this.crownFocusTimer2) {
+      clearTimeout(this.crownFocusTimer2);
+      this.crownFocusTimer2 = null;
+    }
+    if (!this.activeCrownRef) return;
+    try {
+      var el = this.$refs && this.$refs[this.activeCrownRef];
+      if (el && el.rotation) {
+        el.rotation({ focus: false });
+      }
+    } catch (e) {}
+    this.activeCrownRef = null;
   },
 
   focusCrownForCurrentView() {
     var self = this;
     var applyFocus = function () {
-      self.releaseAllCrownFocus();
       try {
         var targetRef = null;
-        if (self.isPlayerView) targetRef = 'crownPageProxy';
-        else if (self.isLyricsView) targetRef = 'lyricsCrownProxy';
-        else if (self.isVolumeView) targetRef = 'volumeCrownSlider';
-        else if (self.isMenuView) targetRef = 'menuList';
-        else if (self.isListView) targetRef = 'dynamicList';
+        if (self.isPlayerView || self.isLyricsView || self.isVolumeView) {
+          targetRef = 'globalCrownSlider';
+        } else if (self.isMenuView) {
+          targetRef = 'menuList';
+        } else if (self.isListView) {
+          targetRef = 'dynamicList';
+        }
         if (!targetRef) return;
+        if (self.activeCrownRef && self.activeCrownRef !== targetRef) {
+          try {
+            var prevEl = self.$refs && self.$refs[self.activeCrownRef];
+            if (prevEl && prevEl.rotation) prevEl.rotation({ focus: false });
+          } catch (e1) {}
+        }
         var el = self.$refs && self.$refs[targetRef];
         if (el && el.rotation) {
           el.rotation({ focus: true });
+          self.activeCrownRef = targetRef;
         }
       } catch (e) {}
     };
-    setTimeout(applyFocus, 150);
-    setTimeout(applyFocus, 380);
+    this.crownFocusTimer1 = setTimeout(applyFocus, 120);
+    this.crownFocusTimer2 = setTimeout(applyFocus, 320);
   },
 
   onSwipe(e) {
@@ -273,6 +312,7 @@ export default {
       clearTimeout(this.dotsHideTimerId);
       this.dotsHideTimerId = null;
     }
+    this.releaseCurrentCrownFocus();
     unregisterPhoneReceiver();
   },
 
@@ -394,6 +434,9 @@ export default {
   },
 
   setActiveView(viewName) {
+    // Soltar foco de corona ANTES de desmontar la vista anterior (evita punteros colgados en C++)
+    this.releaseCurrentCrownFocus();
+
     this.isPlayerView = viewName === 'player';
     this.isVolumeView = viewName === 'volume';
     this.isLyricsView = viewName === 'lyrics';
@@ -401,8 +444,15 @@ export default {
     this.isListView = viewName === 'list';
     this.isControlsView = viewName === 'controls';
     this.isSearchView = viewName === 'search';
-    this.crownPageVal = 50;
-    this.lastCrownVal = 50;
+
+    if (this.isVolumeView) {
+      this.crownPageVal = this.volume;
+      this.lastCrownVal = this.volume;
+    } else {
+      this.crownPageVal = 50;
+      this.lastCrownVal = 50;
+    }
+
     this.focusCrownForCurrentView();
     if (this.isPlayerView || this.isLyricsView) {
       this.flashPageDots();
