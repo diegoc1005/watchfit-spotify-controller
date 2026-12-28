@@ -14,9 +14,14 @@
   <!-- VISTA 1: REPRODUCTOR (NOW PLAYING) -->
   <div class="view-body" if="{{ isPlayerView }}">
     <div class="track-card">
-      <text class="device-badge" style="color: {{ statusColor }};">{{ deviceBadge }}</text>
-      <text class="track-title">{{ track }}</text>
-      <text class="track-artist">{{ artist }}</text>
+      <div class="track-top-row">
+        <image class="album-cover" src="{{ coverSrc }}"></image>
+        <div class="track-meta">
+          <text class="device-badge" style="color: {{ statusColor }};">{{ deviceBadge }}</text>
+          <text class="track-title">{{ track }}</text>
+          <text class="track-artist">{{ artist }}</text>
+        </div>
+      </div>
       <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
       <div class="time-row">
         <text class="time-text">{{ progressText }}</text>

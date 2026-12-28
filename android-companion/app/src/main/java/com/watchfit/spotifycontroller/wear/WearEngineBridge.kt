@@ -8,6 +8,7 @@ import com.huawei.wearengine.device.Device
 import com.huawei.wearengine.p2p.Message
 import com.huawei.wearengine.p2p.Receiver
 import com.huawei.wearengine.p2p.SendCallback
+import java.io.File
 
 class WearEngineBridge(
     private val context: Context,
@@ -109,6 +110,26 @@ class WearEngineBridge(
 
         p2pClient.send(device, message, sendCallback)
             .addOnFailureListener { e -> onLog("Error enviando al reloj: ${e.message}") }
+    }
+
+    fun sendFile(file: File) {
+        val device = connectedDevice
+        if (device == null || !file.exists()) return
+
+        val message = Message.Builder()
+            .setPayload(file)
+            .build()
+
+        val sendCallback = object : SendCallback {
+            override fun onSendResult(resultCode: Int) {
+                onLog("Phone -> Watch portada (${file.name}) resultado=$resultCode")
+            }
+
+            override fun onSendProgress(progress: Long) {}
+        }
+
+        p2pClient.send(device, message, sendCallback)
+            .addOnFailureListener { e -> onLog("Error enviando portada: ${e.message}") }
     }
 
     fun unregister() {

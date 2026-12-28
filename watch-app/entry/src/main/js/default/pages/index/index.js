@@ -23,6 +23,7 @@ export default {
     statusText: 'CONECTANDO',
     statusColor: '#1db954',
     deviceBadge: 'En: Galaxy A56',
+    coverSrc: '/common/cover_default.png',
     track: 'WatchFit Spotify',
     artist: 'Abre la app en Android',
     playing: false,
@@ -112,6 +113,11 @@ export default {
       function (status) {
         self.statusText = status.toUpperCase();
         self.statusColor = status === 'Error P2P' ? '#f59e0b' : '#1db954';
+      },
+      function (filePath) {
+        if (filePath) {
+          self.coverSrc = filePath;
+        }
       }
     );
 

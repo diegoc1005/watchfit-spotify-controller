@@ -72,7 +72,7 @@
 
 .track-card {
   width: 356px;
-  height: 174px;
+  height: 178px;
   border-radius: 26px;
   background-color: #131720;
   flex-direction: column;
@@ -80,30 +80,53 @@
   align-items: center;
 }
 
+.track-top-row {
+  width: 326px;
+  height: 92px;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.album-cover {
+  width: 82px;
+  height: 82px;
+  border-radius: 18px;
+  margin-right: 12px;
+}
+
+.track-meta {
+  width: 230px;
+  height: 86px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 .device-badge {
-  width: 320px;
-  height: 22px;
-  font-size: 16px;
-  text-align: center;
+  width: 230px;
+  height: 20px;
+  font-size: 15px;
+  text-align: left;
   text-overflow: ellipsis;
 }
 
 .track-title {
-  width: 324px;
-  height: 38px;
-  font-size: 28px;
+  width: 230px;
+  height: 34px;
+  font-size: 25px;
   color: #ffffff;
-  text-align: center;
+  text-align: left;
   text-overflow: ellipsis;
   margin-top: 2px;
 }
 
 .track-artist {
-  width: 324px;
-  height: 26px;
-  font-size: 20px;
+  width: 230px;
+  height: 24px;
+  font-size: 19px;
   color: #9ca3b4;
-  text-align: center;
+  text-align: left;
   text-overflow: ellipsis;
   margin-top: 2px;
 }

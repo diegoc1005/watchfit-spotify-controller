@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
@@ -26,6 +27,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 
 class WatchBridgeService : Service() {
 
@@ -52,6 +56,9 @@ class WatchBridgeService : Service() {
 
     var connectedWatchName: String? = null
         private set
+
+    private var lastSentCoverUrl: String? = null
+    private var coverSlotToggle: Boolean = false
 
     var onLogListener: ((String) -> Unit)? = null
     var onWatchStatusListener: ((String?) -> Unit)? = null
@@ -114,6 +121,33 @@ class WatchBridgeService : Service() {
     fun pushPlaybackState(state: PlaybackState) {
         if (connectedWatchName != null) {
             wearBridge.sendJson(Protocol.encodeState(state))
+            sendAlbumCoverIfChanged(state.albumArtUrl)
+        }
+    }
+
+    private fun sendAlbumCoverIfChanged(artUrl: String?) {
+        if (connectedWatchName == null || artUrl.isNullOrBlank() || artUrl == lastSentCoverUrl) return
+        lastSentCoverUrl = artUrl
+
+        serviceScope.launch {
+            val bitmap = spotifyApi.fetchImage(artUrl) ?: return@launch
+            val outFile = withContext(Dispatchers.IO) {
+                try {
+                    val scaled = Bitmap.createScaledBitmap(bitmap, 120, 120, true)
+                    coverSlotToggle = !coverSlotToggle
+                    val fileName = if (coverSlotToggle) "cover_a.jpg" else "cover_b.jpg"
+                    val file = File(cacheDir, fileName)
+                    FileOutputStream(file).use { fos ->
+                        scaled.compress(Bitmap.CompressFormat.JPEG, 72, fos)
+                    }
+                    if (scaled != bitmap) scaled.recycle()
+                    file
+                } catch (_: Exception) {
+                    null
+                }
+            } ?: return@launch
+
+            wearBridge.sendFile(outFile)
         }
     }
 
@@ -236,6 +270,7 @@ class WatchBridgeService : Service() {
 
             result.onSuccess { state ->
                 wearBridge.sendJson(Protocol.encodeState(state))
+                sendAlbumCoverIfChanged(state.albumArtUrl)
                 onPlaybackUpdatedListener?.invoke(state)
             }.onFailure { err ->
                 val msg = err.message ?: "Error Spotify"

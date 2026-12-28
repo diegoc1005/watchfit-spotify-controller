@@ -26,7 +26,7 @@ export function isPreviewMode() {
   return previewFallback;
 }
 
-export function registerPhoneReceiver(onJsonMessage, onStatus) {
+export function registerPhoneReceiver(onJsonMessage, onStatus, onFileReceived) {
   var client = initClient();
   if (!client || previewFallback) {
     if (onStatus) onStatus('Previewer');
@@ -43,6 +43,14 @@ export function registerPhoneReceiver(onJsonMessage, onStatus) {
       },
       onReceiveMessage: function (data) {
         if (!data) return;
+        if (data.isFileType && data.name) {
+          var path = data.name;
+          if (path.indexOf('internal://') !== 0 && path.indexOf('/') !== 0) {
+            path = 'internal://app/' + path;
+          }
+          if (onFileReceived) onFileReceived(path);
+          return;
+        }
         try {
           var text = typeof data === 'string' ? data : (data.message || data.data || '');
           if (!text) return;
