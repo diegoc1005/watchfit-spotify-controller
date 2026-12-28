@@ -15,6 +15,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 data class PlaybackState(
     val trackId: String? = null,
@@ -60,7 +61,10 @@ class SpotifyApiClient(
 ) {
 
     private val appContext = context?.applicationContext
-    private val httpClient = OkHttpClient()
+    private val httpClient = OkHttpClient.Builder()
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .build()
     private val jsonMediaType = "application/json".toMediaType()
     private val emptyJsonBody = "".toRequestBody(jsonMediaType)
 
@@ -117,7 +121,7 @@ class SpotifyApiClient(
                         track = "Sin reproducción activa",
                         artist = "Reproduce algo en Spotify",
                         playing = false,
-                        volume = -1,
+                        volume = readLocalAndroidVolume(),
                         status = "NO_ACTIVE_DEVICE",
                         deviceName = "Sin dispositivo"
                     )
@@ -134,7 +138,8 @@ class SpotifyApiClient(
             val shuffleState = json.optBoolean("shuffle_state", false)
             val repeatState = json.optString("repeat_state", "off")
             val device = json.optJSONObject("device")
-            val volume = device?.optInt("volume_percent", -1) ?: -1
+            val rawVol = device?.optInt("volume_percent", -1) ?: -1
+            val volume = if (rawVol >= 0) rawVol else readLocalAndroidVolume()
             val deviceName = device?.optString("name", "") ?: ""
 
             val item = json.optJSONObject("item")

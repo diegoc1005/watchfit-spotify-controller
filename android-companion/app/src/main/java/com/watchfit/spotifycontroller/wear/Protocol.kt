@@ -69,10 +69,10 @@ object Protocol {
 
     fun encodeList(kind: String, items: List<Pair<String, String>>): String {
         val arr = JSONArray()
-        items.take(6).forEach { (label, idOrUri) ->
+        items.take(10).forEach { (label, idOrUri) ->
             arr.put(
                 JSONObject().apply {
-                    put("n", label.take(20))
+                    put("n", label.take(24))
                     put("u", idOrUri)
                 }
             )
@@ -91,7 +91,7 @@ object Protocol {
         encodeList(kind, tracks.map { it.name to it.uri })
 
     fun encodeDevices(devices: List<SpotifyDevice>): String =
-        encodeList("device", devices.map { d -> (if (d.isActive) "● ${d.name}" else d.name) to d.id })
+        encodeList("device", devices.map { d -> (if (d.isActive) "> ${d.name}" else d.name) to d.id })
 
     fun encodeLyric(prev: String, curr: String, next: String): String {
         return JSONObject().apply {

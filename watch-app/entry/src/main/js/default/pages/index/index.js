@@ -430,6 +430,7 @@ export default {
       } else {
         this.statusText = 'SIN DISPOSITIVO';
         this.statusColor = '#f59e0b';
+        this.coverSrc = '/common/cover_default.png';
       }
     }
   },
