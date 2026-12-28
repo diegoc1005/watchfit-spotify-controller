@@ -290,10 +290,8 @@
 </div>
 
 <!-- Indicador lateral derecho de pestañas (Player / Letra) auto-ocultable -->
-<div class="page-dots-overlay" if="{{ showPageDots }}">
-  <div class="page-dots-col">
-    <div class="page-dot" style="height: {{ dot1Height }}; background-color: {{ dot1Color }};"></div>
-    <div class="page-dot" style="height: {{ dot2Height }}; background-color: {{ dot2Color }};"></div>
-  </div>
+<div class="page-dots-col" show="{{ showPageDots }}">
+  <div class="page-dot" style="height: {{ dot1Height }}; background-color: {{ dot1Color }};"></div>
+  <div class="page-dot" style="height: {{ dot2Height }}; background-color: {{ dot2Color }};"></div>
 </div>
 </stack>

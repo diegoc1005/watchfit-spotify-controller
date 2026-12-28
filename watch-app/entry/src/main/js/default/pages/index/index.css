@@ -14,16 +14,9 @@
   padding-top: 20px;
 }
 
-.page-dots-overlay {
-  width: 100%;
-  height: 100%;
-  flex-direction: row;
-  justify-content: flex-end;
-  align-items: center;
-  padding-right: 6px;
-}
-
 .page-dots-col {
+  left: 392px;
+  top: 214px;
   width: 10px;
   height: 52px;
   flex-direction: column;
