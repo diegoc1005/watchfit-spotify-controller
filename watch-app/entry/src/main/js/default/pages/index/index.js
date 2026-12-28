@@ -346,6 +346,18 @@ export default {
     this.searchDisplay = this.searchQuery;
   },
 
+  onKeyOpenParen() {
+    this.onKey('(');
+  },
+
+  onKeyCloseParen() {
+    this.onKey(')');
+  },
+
+  onKeyComma() {
+    this.onKey(',');
+  },
+
   onBackspace() {
     if (this.searchQuery.length > 0) {
       this.searchQuery = this.searchQuery.slice(0, this.searchQuery.length - 1);

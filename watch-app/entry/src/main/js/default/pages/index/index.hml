@@ -271,8 +271,8 @@
         <input class="kb-key-9" type="button" value="-" onclick="onKey('-')" />
         <input class="kb-key-9" type="button" value="/" onclick="onKey('/')" />
         <input class="kb-key-9" type="button" value=":" onclick="onKey(':')" />
-        <input class="kb-key-9" type="button" value="(" onclick="onKey('(')" />
-        <input class="kb-key-9" type="button" value=")" onclick="onKey(')')" />
+        <input class="kb-key-9" type="button" value="(" onclick="onKeyOpenParen" />
+        <input class="kb-key-9" type="button" value=")" onclick="onKeyCloseParen" />
         <input class="kb-key-9" type="button" value="@" onclick="onKey('@')" />
         <input class="kb-key-9" type="button" value="#" onclick="onKey('#')" />
         <input class="kb-key-9" type="button" value="+" onclick="onKey('+')" />
@@ -280,7 +280,7 @@
       </div>
       <div class="kb-row-8">
         <input class="kb-key-8" type="button" value="." onclick="onKey('.')" />
-        <input class="kb-key-8" type="button" value="," onclick="onKey(',')" />
+        <input class="kb-key-8" type="button" value="," onclick="onKeyComma" />
         <input class="kb-key-8" type="button" value="?" onclick="onKey('?')" />
         <input class="kb-key-8" type="button" value="!" onclick="onKey('!')" />
         <input class="kb-key-8" type="button" value="_" onclick="onKey('_')" />
