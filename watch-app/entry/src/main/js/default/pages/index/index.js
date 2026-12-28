@@ -32,9 +32,16 @@ export default {
     volume: 60,
     volumeLabel: '60%',
     volumePercent: 60,
-    volFillHeight: '156px',
-    volEmptyHeight: '104px',
-    showVolTopIcon: true,
+    vb1: '#1db954',
+    vb2: '#1db954',
+    vb3: '#1db954',
+    vb4: '#1db954',
+    vb5: '#1db954',
+    vb6: '#1db954',
+    vb7: '#252f44',
+    vb8: '#252f44',
+    vb9: '#252f44',
+    vb10: '#252f44',
     progressSec: 42,
     durationSec: 215,
     progressPercent: 20,
@@ -220,10 +227,18 @@ export default {
     this.volume = safe;
     this.volumePercent = safe;
     this.volumeLabel = safe + '%';
-    var maxFillH = 244;
-    var fillH = Math.floor((safe * maxFillH) / 100);
-    if (fillH > 0 && fillH < 36) fillH = 36;
-    this.volFillHeight = fillH + 'px';
+    var on = '#1db954';
+    var off = '#252f44';
+    this.vb1 = safe >= 5 ? on : off;
+    this.vb2 = safe >= 15 ? on : off;
+    this.vb3 = safe >= 25 ? on : off;
+    this.vb4 = safe >= 35 ? on : off;
+    this.vb5 = safe >= 45 ? on : off;
+    this.vb6 = safe >= 55 ? on : off;
+    this.vb7 = safe >= 65 ? on : off;
+    this.vb8 = safe >= 75 ? on : off;
+    this.vb9 = safe >= 85 ? on : off;
+    this.vb10 = safe >= 95 ? on : off;
   },
 
   applyShuffleRepeatStyles() {
