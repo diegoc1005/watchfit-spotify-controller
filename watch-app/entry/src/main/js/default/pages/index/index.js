@@ -26,7 +26,7 @@ export default {
     track: 'WatchFit Spotify',
     artist: 'Abre la app en Android',
     playing: false,
-    playIcon: '>',
+    playIconSrc: '/common/ic_play_btn.png',
     liked: false,
     likeIconSrc: '/common/ic_like_off.png',
     volume: 60,
@@ -149,7 +149,7 @@ export default {
       this.track = 'Weight of Love';
       this.artist = 'The Black Keys';
       this.playing = true;
-      this.playIcon = '||';
+      this.playIconSrc = '/common/ic_pause_btn.png';
       this.liked = true;
       this.likeIconSrc = '/common/ic_like_on.png';
     } else {
@@ -264,7 +264,7 @@ export default {
       this.track = msg.track || 'Sin canción';
       this.artist = msg.artist || '';
       this.playing = Boolean(msg.playing);
-      this.playIcon = this.playing ? '||' : '>';
+      this.playIconSrc = this.playing ? '/common/ic_pause_btn.png' : '/common/ic_play_btn.png';
       this.liked = Boolean(msg.liked);
       this.likeIconSrc = this.liked ? '/common/ic_like_on.png' : '/common/ic_like_off.png';
 
@@ -437,7 +437,7 @@ export default {
 
   onPlayPause() {
     this.playing = !this.playing;
-    this.playIcon = this.playing ? '||' : '>';
+    this.playIconSrc = this.playing ? '/common/ic_pause_btn.png' : '/common/ic_play_btn.png';
     this.statusText = this.playing ? 'REPRODUCIENDO' : 'EN PAUSA';
     this.dispatchCommand('PLAY_PAUSE');
   },

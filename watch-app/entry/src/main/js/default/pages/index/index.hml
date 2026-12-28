@@ -23,9 +23,15 @@
     <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
 
     <div class="controls-row">
-      <input class="ctrl-btn" type="button" value="|&lt;" onclick="onPrev" />
-      <input class="play-btn" type="button" value="{{ playIcon }}" onclick="onPlayPause" />
-      <input class="ctrl-btn" type="button" value="&gt;|" onclick="onNext" />
+      <div class="ctrl-btn" onclick="onPrev">
+        <image class="ctrl-img" src="/common/ic_prev_btn.png"></image>
+      </div>
+      <div class="play-btn" onclick="onPlayPause">
+        <image class="play-img" src="{{ playIconSrc }}"></image>
+      </div>
+      <div class="ctrl-btn" onclick="onNext">
+        <image class="ctrl-img" src="/common/ic_next_btn.png"></image>
+      </div>
       <div class="vol-icon-btn" onclick="openVolume">
         <image class="vol-icon-img" src="/common/ic_volume.png"></image>
       </div>
@@ -79,9 +85,15 @@
     </div>
 
     <div class="mini-controls">
-      <input class="mini-ctrl" type="button" value="|&lt;" onclick="onPrev" />
-      <input class="mini-play" type="button" value="{{ playIcon }}" onclick="onPlayPause" />
-      <input class="mini-ctrl" type="button" value="&gt;|" onclick="onNext" />
+      <div class="mini-ctrl" onclick="onPrev">
+        <image class="mini-ctrl-img" src="/common/ic_prev_btn.png"></image>
+      </div>
+      <div class="mini-play" onclick="onPlayPause">
+        <image class="mini-play-img" src="{{ playIconSrc }}"></image>
+      </div>
+      <div class="mini-ctrl" onclick="onNext">
+        <image class="mini-ctrl-img" src="/common/ic_next_btn.png"></image>
+      </div>
     </div>
   </div>
 
