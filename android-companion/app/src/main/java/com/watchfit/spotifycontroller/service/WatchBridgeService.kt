@@ -167,6 +167,14 @@ class WatchBridgeService : Service() {
                 Protocol.CMD_PREV -> spotifyApi.previousTrack()
                 Protocol.CMD_VOL_UP -> spotifyApi.adjustVolume(+10)
                 Protocol.CMD_VOL_DOWN -> spotifyApi.adjustVolume(-10)
+                Protocol.CMD_VOL_SET -> {
+                    val target = watchCmd.value?.toInt() ?: 50
+                    spotifyApi.setVolume(target)
+                }
+                Protocol.CMD_SEEK -> {
+                    val posMs = watchCmd.value ?: 0L
+                    spotifyApi.seekTo(posMs)
+                }
                 Protocol.CMD_LIKE -> {
                     val current = spotifyApi.getPlaybackState().getOrElse {
                         wearBridge.sendJson(Protocol.encodeError(it.message ?: "Sin canción"))

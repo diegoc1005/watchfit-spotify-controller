@@ -1,4 +1,4 @@
-<div class="container">
+<div class="container" onswipe="onSwipe">
   <!-- Cabecera fija simétrica -->
   <div class="header">
     <div class="clock-group">
@@ -17,7 +17,7 @@
       <text class="device-badge" style="color: {{ statusColor }};">{{ deviceBadge }}</text>
       <text class="track-title">{{ track }}</text>
       <text class="track-artist">{{ artist }}</text>
-      <progress class="track-progress" type="horizontal" percent="{{ progressPercent }}"></progress>
+      <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
       <div class="time-row">
         <text class="time-text">{{ progressText }}</text>
         <text class="time-text-right">{{ durationText }}</text>
@@ -34,15 +34,15 @@
       <input class="vol-btn" type="button" value="-" onclick="onVolDown" />
       <div class="vol-center">
         <text class="vol-text">{{ volumeLabel }}</text>
-        <progress class="vol-progress" type="horizontal" percent="{{ volumePercent }}"></progress>
+        <slider id="volumeSlider" class="vol-slider" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
       </div>
       <input class="vol-btn" type="button" value="+" onclick="onVolUp" />
     </div>
   </div>
 
-  <!-- VISTA 2: MENÚ BIBLIOTECA (estilo For Spotify Controller) -->
+  <!-- VISTA 2: MENÚ BIBLIOTECA -->
   <div class="view-body" if="{{ isMenuView }}">
-    <list class="menu-list">
+    <list id="menuList" class="menu-list">
       <list-item class="menu-item" onclick="openSectionPlaylists">
         <div class="menu-card">
           <div class="icon-badge"><text class="icon-badge-text">♪</text></div>
@@ -88,7 +88,7 @@
       <input class="back-btn" type="button" value="Menú" onclick="openMenu" />
     </div>
 
-    <list class="dynamic-list">
+    <list id="dynamicList" class="dynamic-list">
       <list-item class="list-row-wrap" for="{{ listItems }}" onclick="onSelectListItem($idx)">
         <div class="list-card">
           <div class="icon-badge"><text class="icon-badge-text">{{ listIcon }}</text></div>

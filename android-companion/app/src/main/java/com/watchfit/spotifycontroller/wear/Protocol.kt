@@ -9,7 +9,8 @@ import org.json.JSONObject
 
 data class WatchCommand(
     val cmd: String,
-    val uri: String? = null
+    val uri: String? = null,
+    val value: Long? = null
 )
 
 object Protocol {
@@ -20,6 +21,8 @@ object Protocol {
     const val CMD_PREV = "PREV"
     const val CMD_VOL_UP = "VOL_UP"
     const val CMD_VOL_DOWN = "VOL_DOWN"
+    const val CMD_VOL_SET = "VOL_SET"
+    const val CMD_SEEK = "SEEK"
     const val CMD_LIKE = "LIKE"
     const val CMD_SHUFFLE = "SHUFFLE"
     const val CMD_REPEAT = "REPEAT"
@@ -36,7 +39,8 @@ object Protocol {
             val obj = JSONObject(rawJson)
             val cmd = obj.optString("cmd", "").takeIf { it.isNotBlank() } ?: return null
             val uri = obj.optString("uri", "").takeIf { it.isNotBlank() }
-            WatchCommand(cmd = cmd, uri = uri)
+            val value = if (obj.has("val")) obj.optLong("val") else null
+            WatchCommand(cmd = cmd, uri = uri, value = value)
         } catch (_: Exception) {
             null
         }

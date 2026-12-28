@@ -1,3 +1,4 @@
+import app from '@system.app';
 import {
   isPreviewMode,
   registerPhoneReceiver,
@@ -65,6 +66,41 @@ export default {
   },
 
   timerId: null,
+  volDebounceId: null,
+  seekDebounceId: null,
+
+  onShow() {
+    this.focusCrownForCurrentView();
+  },
+
+  focusCrownForCurrentView() {
+    var self = this;
+    setTimeout(function () {
+      try {
+        var targetId = self.isPlayerView
+          ? 'volumeSlider'
+          : (self.isMenuView ? 'menuList' : (self.isListView ? 'dynamicList' : null));
+        if (!targetId) return;
+        var el = self.$element(targetId);
+        if (el && el.rotation) {
+          el.rotation({ focus: true });
+        }
+      } catch (e) {}
+    }, 80);
+  },
+
+  onSwipe(e) {
+    if (!e || e.direction !== 'right') return;
+    if (this.isListView || this.isControlsView) {
+      this.openMenu();
+    } else if (this.isMenuView) {
+      this.setActiveView('player');
+    } else {
+      try {
+        app.terminate();
+      } catch (err) {}
+    }
+  },
 
   onInit() {
     var self = this;
@@ -103,6 +139,14 @@ export default {
     if (this.timerId) {
       clearInterval(this.timerId);
       this.timerId = null;
+    }
+    if (this.volDebounceId) {
+      clearTimeout(this.volDebounceId);
+      this.volDebounceId = null;
+    }
+    if (this.seekDebounceId) {
+      clearTimeout(this.seekDebounceId);
+      this.seekDebounceId = null;
     }
     unregisterPhoneReceiver();
   },
@@ -226,6 +270,7 @@ export default {
       this.menuBtnBg = '#143622';
       this.menuBtnColor = '#1db954';
     }
+    this.focusCrownForCurrentView();
   },
 
   toggleMenu() {
@@ -362,6 +407,35 @@ export default {
     this.progressSec = 0;
     this.updateProgressLabels();
     this.dispatchCommand('PREV');
+  },
+
+  onSeekChange(e) {
+    if (!e || typeof e.value !== 'number') return;
+    var pct = e.value > 100 ? 100 : (e.value < 0 ? 0 : Math.floor(e.value));
+    this.progressPercent = pct;
+    if (this.durationSec > 0) {
+      this.progressSec = Math.floor((pct * this.durationSec) / 100);
+      this.progressText = formatSec(this.progressSec);
+      var targetMs = this.progressSec * 1000;
+      var self = this;
+      if (this.seekDebounceId) clearTimeout(this.seekDebounceId);
+      this.seekDebounceId = setTimeout(function () {
+        self.dispatchCommand('SEEK', { val: targetMs });
+      }, 250);
+    }
+  },
+
+  onVolumeSliderChange(e) {
+    if (!e || typeof e.value !== 'number') return;
+    var val = e.value > 100 ? 100 : (e.value < 0 ? 0 : Math.floor(e.value));
+    this.volume = val;
+    this.volumePercent = val;
+    this.volumeLabel = val + '%';
+    var self = this;
+    if (this.volDebounceId) clearTimeout(this.volDebounceId);
+    this.volDebounceId = setTimeout(function () {
+      self.dispatchCommand('VOL_SET', { val: val });
+    }, 250);
   },
 
   onVolUp() {
