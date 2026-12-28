@@ -219,46 +219,44 @@
     </div>
 
     <div class="kb-wrap">
-      <div class="kb-row">
-        <input class="kb-key" type="button" value="A" onclick="onKey('a')" />
-        <input class="kb-key" type="button" value="B" onclick="onKey('b')" />
-        <input class="kb-key" type="button" value="C" onclick="onKey('c')" />
-        <input class="kb-key" type="button" value="D" onclick="onKey('d')" />
-        <input class="kb-key" type="button" value="E" onclick="onKey('e')" />
-        <input class="kb-key" type="button" value="F" onclick="onKey('f')" />
-        <input class="kb-key" type="button" value="G" onclick="onKey('g')" />
+      <div class="kb-row-10">
+        <input class="kb-key-10" type="button" value="Q" onclick="onKey('q')" />
+        <input class="kb-key-10" type="button" value="W" onclick="onKey('w')" />
+        <input class="kb-key-10" type="button" value="E" onclick="onKey('e')" />
+        <input class="kb-key-10" type="button" value="R" onclick="onKey('r')" />
+        <input class="kb-key-10" type="button" value="T" onclick="onKey('t')" />
+        <input class="kb-key-10" type="button" value="Y" onclick="onKey('y')" />
+        <input class="kb-key-10" type="button" value="U" onclick="onKey('u')" />
+        <input class="kb-key-10" type="button" value="I" onclick="onKey('i')" />
+        <input class="kb-key-10" type="button" value="O" onclick="onKey('o')" />
+        <input class="kb-key-10" type="button" value="P" onclick="onKey('p')" />
       </div>
-      <div class="kb-row">
-        <input class="kb-key" type="button" value="H" onclick="onKey('h')" />
-        <input class="kb-key" type="button" value="I" onclick="onKey('i')" />
-        <input class="kb-key" type="button" value="J" onclick="onKey('j')" />
-        <input class="kb-key" type="button" value="K" onclick="onKey('k')" />
-        <input class="kb-key" type="button" value="L" onclick="onKey('l')" />
-        <input class="kb-key" type="button" value="M" onclick="onKey('m')" />
-        <input class="kb-key" type="button" value="N" onclick="onKey('n')" />
+      <div class="kb-row-9">
+        <input class="kb-key-9" type="button" value="A" onclick="onKey('a')" />
+        <input class="kb-key-9" type="button" value="S" onclick="onKey('s')" />
+        <input class="kb-key-9" type="button" value="D" onclick="onKey('d')" />
+        <input class="kb-key-9" type="button" value="F" onclick="onKey('f')" />
+        <input class="kb-key-9" type="button" value="G" onclick="onKey('g')" />
+        <input class="kb-key-9" type="button" value="H" onclick="onKey('h')" />
+        <input class="kb-key-9" type="button" value="J" onclick="onKey('j')" />
+        <input class="kb-key-9" type="button" value="K" onclick="onKey('k')" />
+        <input class="kb-key-9" type="button" value="L" onclick="onKey('l')" />
       </div>
-      <div class="kb-row">
-        <input class="kb-key" type="button" value="O" onclick="onKey('o')" />
-        <input class="kb-key" type="button" value="P" onclick="onKey('p')" />
-        <input class="kb-key" type="button" value="Q" onclick="onKey('q')" />
-        <input class="kb-key" type="button" value="R" onclick="onKey('r')" />
-        <input class="kb-key" type="button" value="S" onclick="onKey('s')" />
-        <input class="kb-key" type="button" value="T" onclick="onKey('t')" />
-        <input class="kb-key" type="button" value="U" onclick="onKey('u')" />
-      </div>
-      <div class="kb-row">
-        <input class="kb-key" type="button" value="V" onclick="onKey('v')" />
-        <input class="kb-key" type="button" value="W" onclick="onKey('w')" />
-        <input class="kb-key" type="button" value="X" onclick="onKey('x')" />
-        <input class="kb-key" type="button" value="Y" onclick="onKey('y')" />
-        <input class="kb-key" type="button" value="Z" onclick="onKey('z')" />
-        <input class="kb-key-alt" type="button" value="_" onclick="onKey(' ')" />
-        <input class="kb-key-alt" type="button" value="&lt;" onclick="onBackspace" />
+      <div class="kb-row-8">
+        <input class="kb-key-8" type="button" value="Z" onclick="onKey('z')" />
+        <input class="kb-key-8" type="button" value="X" onclick="onKey('x')" />
+        <input class="kb-key-8" type="button" value="C" onclick="onKey('c')" />
+        <input class="kb-key-8" type="button" value="V" onclick="onKey('v')" />
+        <input class="kb-key-8" type="button" value="B" onclick="onKey('b')" />
+        <input class="kb-key-8" type="button" value="N" onclick="onKey('n')" />
+        <input class="kb-key-8" type="button" value="M" onclick="onKey('m')" />
+        <input class="kb-key-del" type="button" value="&lt;" onclick="onBackspace" />
       </div>
     </div>
 
     <div class="search-actions">
       <input class="clear-btn" type="button" value="Borrar" onclick="onClearSearch" />
+      <input class="space-btn" type="button" value="Espacio" onclick="onKey(' ')" />
       <input class="go-search-btn" type="button" value="Buscar" onclick="onSubmitSearch" />
     </div>
   </div>
