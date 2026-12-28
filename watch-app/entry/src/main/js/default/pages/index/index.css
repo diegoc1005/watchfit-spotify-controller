@@ -386,39 +386,39 @@
 }
 
 .lyrics-full {
-  width: 376px;
-  height: 386px;
+  width: 380px;
+  height: 438px;
   border-radius: 26px;
-  background-color: #11151e;
+  background-color: #000000;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 14px;
+  padding-right: 14px;
 }
 
 .lyric-prev {
-  width: 344px;
-  height: 82px;
-  font-size: 22px;
+  width: 352px;
+  height: 96px;
+  font-size: 25px;
   color: #687083;
   text-align: center;
 }
 
 .lyric-curr {
-  width: 344px;
-  height: 146px;
-  font-size: 32px;
+  width: 352px;
+  height: 176px;
+  font-size: 36px;
   color: #ffffff;
   text-align: center;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin-top: 12px;
+  margin-bottom: 12px;
 }
 
 .lyric-next {
-  width: 344px;
-  height: 82px;
-  font-size: 22px;
+  width: 352px;
+  height: 96px;
+  font-size: 25px;
   color: #9ca3b4;
   text-align: center;
 }

@@ -86,15 +86,8 @@
     <slider ref="volumeCrownSlider" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
-  <!-- VISTA 3: LETRA SINCRONIZADA (PANTALLA COMPLETA) -->
+  <!-- VISTA 3: LETRA SINCRONIZADA (PANTALLA COMPLETA SIN ENCABEZADO) -->
   <div class="full-body" if="{{ isLyricsView }}">
-    <div class="sub-header">
-      <div class="circle-back" onclick="openPlayer">
-        <image class="back-img" src="/common/ic_back_btn.png"></image>
-      </div>
-      <text class="sub-title">{{ track }}</text>
-    </div>
-
     <div class="lyrics-full">
       <text class="lyric-prev">{{ lyricPrev }}</text>
       <text class="lyric-curr">{{ lyricCurr }}</text>
