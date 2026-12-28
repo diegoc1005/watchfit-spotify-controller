@@ -39,8 +39,8 @@
 
     <text class="swipe-hint" onclick="openLyrics">⌃ Desliza para letra</text>
 
-    <!-- Proxy invisible para que la corona giratoria controle volumen directo desde el reproductor -->
-    <slider id="crownVolProxy" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
+    <!-- Proxy para que la corona giratoria controle volumen directo desde el reproductor -->
+    <slider id="crownVolProxy" class="crown-proxy" focusable="true" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
   <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
@@ -74,11 +74,9 @@
 
     <div class="vol-footer-row">
       <input class="vol-step-btn" type="button" value="-" onclick="onVolDown" />
-      <text class="vol-hint">Gira la corona</text>
+      <slider id="volumeCrownSlider" class="vol-crown-slider" focusable="true" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
       <input class="vol-step-btn" type="button" value="+" onclick="onVolUp" />
     </div>
-
-    <slider id="volumeCrownSlider" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
   <!-- VISTA 3: LETRA SINCRONIZADA (DESLIZAR DESDE PLAYER) -->
@@ -118,7 +116,7 @@
       <text class="sub-title">Biblioteca</text>
     </div>
 
-    <list id="menuList" class="menu-list">
+    <list id="menuList" class="menu-list" focusable="true">
       <list-item class="menu-item" onclick="openSearch">
         <div class="menu-row">
           <image class="menu-png" src="/common/ic_search.png"></image>
@@ -173,7 +171,7 @@
       <text class="sub-title">{{ listTitle }}</text>
     </div>
 
-    <list id="dynamicList" class="dynamic-list">
+    <list id="dynamicList" class="dynamic-list" focusable="true">
       <list-item class="list-row-wrap" for="{{ listItems }}" onclick="onSelectListItem($idx)">
         <div class="list-card">
           <image class="row-png" src="{{ listIconSrc }}"></image>

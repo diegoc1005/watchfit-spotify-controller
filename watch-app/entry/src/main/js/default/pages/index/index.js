@@ -86,7 +86,7 @@ export default {
 
   focusCrownForCurrentView() {
     var self = this;
-    setTimeout(function () {
+    var applyFocus = function () {
       try {
         var targetId = null;
         if (self.isPlayerView) targetId = 'crownVolProxy';
@@ -99,7 +99,9 @@ export default {
           el.rotation({ focus: true });
         }
       } catch (e) {}
-    }, 80);
+    };
+    setTimeout(applyFocus, 180);
+    setTimeout(applyFocus, 420);
   },
 
   onSwipe(e) {

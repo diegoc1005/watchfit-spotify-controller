@@ -168,9 +168,9 @@
 }
 
 .crown-proxy {
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  width: 8px;
+  height: 8px;
+  opacity: 0.01;
 }
 
 .full-body {
@@ -336,12 +336,12 @@
   font-size: 28px;
 }
 
-.vol-hint {
-  width: 160px;
-  height: 26px;
-  font-size: 16px;
-  color: #7d8699;
-  text-align: center;
+.vol-crown-slider {
+  width: 164px;
+  height: 28px;
+  color: #252c3b;
+  selected-color: #1db954;
+  block-color: #ffffff;
 }
 
 .lyrics-card {
