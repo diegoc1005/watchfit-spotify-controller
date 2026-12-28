@@ -220,13 +220,10 @@ export default {
     this.volume = safe;
     this.volumePercent = safe;
     this.volumeLabel = safe + '%';
-    var totalH = 260;
-    var fillH = Math.floor((safe * totalH) / 100);
-    if (fillH > 0 && fillH < 48) fillH = 48;
-    var emptyH = totalH - fillH;
+    var maxFillH = 244;
+    var fillH = Math.floor((safe * maxFillH) / 100);
+    if (fillH > 0 && fillH < 36) fillH = 36;
     this.volFillHeight = fillH + 'px';
-    this.volEmptyHeight = emptyH + 'px';
-    this.showVolTopIcon = safe < 85;
   },
 
   applyShuffleRepeatStyles() {

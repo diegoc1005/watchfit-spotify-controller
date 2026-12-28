@@ -230,33 +230,60 @@
 
 .vol-capsule-wrap {
   width: 356px;
-  height: 280px;
+  height: 276px;
   justify-content: center;
   align-items: center;
 }
 
-.vol-capsule {
+.vol-stack {
+  width: 124px;
+  height: 260px;
+}
+
+.vol-bg {
   width: 124px;
   height: 260px;
   border-radius: 62px;
   background-color: #1b2438;
+}
+
+.vol-fill-align {
+  width: 124px;
+  height: 260px;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
+  padding-bottom: 8px;
 }
 
-.vol-capsule-empty {
-  width: 124px;
-  justify-content: center;
-  align-items: center;
-}
-
-.vol-capsule-fill {
-  width: 124px;
-  border-radius: 44px;
+.vol-fill-bar {
+  width: 108px;
+  border-radius: 54px;
   background-color: #1db954;
-  justify-content: center;
+}
+
+.vol-touch-layer {
+  width: 124px;
+  height: 260px;
+  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
+}
+
+.vol-touch-top {
+  width: 124px;
+  height: 130px;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 26px;
+}
+
+.vol-touch-bottom {
+  width: 124px;
+  height: 130px;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 24px;
 }
 
 .vol-cap-icon {
@@ -268,7 +295,7 @@
   width: 100px;
   height: 30px;
   font-size: 22px;
-  color: #000000;
+  color: #ffffff;
   text-align: center;
 }
 

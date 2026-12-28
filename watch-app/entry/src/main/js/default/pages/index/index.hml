@@ -54,14 +54,20 @@
     </div>
 
     <div class="vol-capsule-wrap">
-      <div class="vol-capsule">
-        <div class="vol-capsule-empty" style="height: {{ volEmptyHeight }};" onclick="onVolUp">
-          <image class="vol-cap-icon" if="{{ showVolTopIcon }}" src="/common/ic_volume.png"></image>
+      <stack class="vol-stack">
+        <div class="vol-bg"></div>
+        <div class="vol-fill-align">
+          <div class="vol-fill-bar" style="height: {{ volFillHeight }};"></div>
         </div>
-        <div class="vol-capsule-fill" style="height: {{ volFillHeight }};" onclick="onVolDown">
-          <text class="vol-cap-pct">{{ volumeLabel }}</text>
+        <div class="vol-touch-layer">
+          <div class="vol-touch-top" onclick="onVolUp">
+            <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
+          </div>
+          <div class="vol-touch-bottom" onclick="onVolDown">
+            <text class="vol-cap-pct">{{ volumeLabel }}</text>
+          </div>
         </div>
-      </div>
+      </stack>
     </div>
 
     <div class="vol-footer-row">
