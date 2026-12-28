@@ -55,6 +55,11 @@ export default {
     isMenuView: false,
     isListView: false,
     isControlsView: false,
+    isSearchView: false,
+
+    // Search state
+    searchQuery: '',
+    searchDisplay: 'Escribe canción o artista...',
 
     // Synced lyrics state
     lyricPrev: 'I been tryna call',
@@ -113,7 +118,7 @@ export default {
 
     // Deslizar izquierda -> derecha retrocede / sale de la app
     if (e.direction === 'right') {
-      if (this.isListView || this.isControlsView) {
+      if (this.isListView || this.isControlsView || this.isSearchView) {
         this.openMenu();
       } else if (this.isMenuView || this.isLyricsView || this.isVolumeView) {
         this.openPlayer();
@@ -310,7 +315,51 @@ export default {
     this.isMenuView = viewName === 'menu';
     this.isListView = viewName === 'list';
     this.isControlsView = viewName === 'controls';
+    this.isSearchView = viewName === 'search';
     this.focusCrownForCurrentView();
+  },
+
+  openSearch() {
+    this.setActiveView('search');
+  },
+
+  onKey(ch) {
+    if (this.searchQuery.length >= 24) return;
+    this.searchQuery = this.searchQuery + ch;
+    this.searchDisplay = this.searchQuery;
+  },
+
+  onBackspace() {
+    if (this.searchQuery.length > 0) {
+      this.searchQuery = this.searchQuery.slice(0, this.searchQuery.length - 1);
+    }
+    this.searchDisplay = this.searchQuery.length > 0 ? this.searchQuery : 'Escribe canción o artista...';
+  },
+
+  onClearSearch() {
+    this.searchQuery = '';
+    this.searchDisplay = 'Escribe canción o artista...';
+  },
+
+  onSubmitSearch() {
+    var q = this.searchQuery.trim();
+    if (!q) return;
+    this.listKind = 'track';
+    this.listTitle = 'Resultados';
+    this.listIconSrc = '/common/ic_search.png';
+    this.setActiveView('list');
+
+    if (isPreviewMode()) {
+      this.listItems = [
+        { n: q + ' (Original)', u: 'demo:s1' },
+        { n: q + ' - Live', u: 'demo:s2' },
+        { n: q + ' Remix', u: 'demo:s3' }
+      ];
+      return;
+    }
+
+    this.listItems = [{ n: 'Buscando...', u: '' }];
+    this.dispatchCommand('SEARCH', { q: q });
   },
 
   openPlayer() {

@@ -8,6 +8,7 @@ import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -340,6 +341,48 @@ class SpotifyApiClient(
             Result.success(list)
         }
     }
+
+    suspend fun searchTracks(query: String, limit: Int = 6): Result<List<SpotifySimpleTrack>> =
+        withContext(Dispatchers.IO) {
+            val clean = query.trim()
+            if (clean.isBlank()) return@withContext Result.success(emptyList())
+
+            val token = authManager.getValidAccessToken()
+                ?: return@withContext Result.failure(IllegalStateException("No has iniciado sesión en Spotify"))
+
+            val url = "$API_ROOT/search".toHttpUrl().newBuilder()
+                .addQueryParameter("q", clean)
+                .addQueryParameter("type", "track")
+                .addQueryParameter("limit", limit.toString())
+                .build()
+
+            val request = Request.Builder()
+                .url(url)
+                .header("Authorization", "Bearer $token")
+                .get()
+                .build()
+
+            httpClient.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(IllegalStateException("Search error (${response.code})"))
+                }
+                val items = JSONObject(raw)
+                    .optJSONObject("tracks")
+                    ?.optJSONArray("items")
+                    ?: JSONArray()
+                val list = mutableListOf<SpotifySimpleTrack>()
+                for (i in 0 until items.length()) {
+                    val t = items.optJSONObject(i) ?: continue
+                    val uri = t.optString("uri", "")
+                    if (uri.isBlank()) continue
+                    val name = t.optString("name", "Canción")
+                    val artist = t.optJSONArray("artists")?.optJSONObject(0)?.optString("name", "") ?: ""
+                    list.add(SpotifySimpleTrack(name, artist, uri))
+                }
+                Result.success(list)
+            }
+        }
 
     suspend fun getAvailableDevices(): Result<List<SpotifyDevice>> = withContext(Dispatchers.IO) {
         val token = authManager.getValidAccessToken()

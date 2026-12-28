@@ -10,7 +10,8 @@ import org.json.JSONObject
 data class WatchCommand(
     val cmd: String,
     val uri: String? = null,
-    val value: Long? = null
+    val value: Long? = null,
+    val query: String? = null
 )
 
 object Protocol {
@@ -31,6 +32,7 @@ object Protocol {
     const val CMD_GET_RECENT = "GET_RECENT"
     const val CMD_GET_DEVICES = "GET_DEVICES"
     const val CMD_GET_LYRIC = "GET_LYRIC"
+    const val CMD_SEARCH = "SEARCH"
     const val CMD_PLAY_PLAYLIST = "PLAY_PLAYLIST"
     const val CMD_PLAY_TRACK = "PLAY_TRACK"
     const val CMD_TRANSFER_DEVICE = "TRANSFER_DEVICE"
@@ -41,7 +43,8 @@ object Protocol {
             val cmd = obj.optString("cmd", "").takeIf { it.isNotBlank() } ?: return null
             val uri = obj.optString("uri", "").takeIf { it.isNotBlank() }
             val value = if (obj.has("val")) obj.optLong("val") else null
-            WatchCommand(cmd = cmd, uri = uri, value = value)
+            val query = obj.optString("q", "").takeIf { it.isNotBlank() }
+            WatchCommand(cmd = cmd, uri = uri, value = value, query = query)
         } catch (_: Exception) {
             null
         }

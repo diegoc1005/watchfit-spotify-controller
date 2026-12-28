@@ -202,6 +202,16 @@ class WatchBridgeService : Service() {
             return
         }
 
+        if (watchCmd.cmd == Protocol.CMD_SEARCH) {
+            val q = watchCmd.query.orEmpty()
+            serviceScope.launch {
+                spotifyApi.searchTracks(q)
+                    .onSuccess { list -> wearBridge.sendJson(Protocol.encodeTracks("track", list)) }
+                    .onFailure { err -> wearBridge.sendJson(Protocol.encodeError(err.message ?: "Error búsqueda")) }
+            }
+            return
+        }
+
         if (watchCmd.cmd == Protocol.CMD_GET_LYRIC) {
             serviceScope.launch {
                 val state = spotifyApi.getPlaybackState().getOrNull()
