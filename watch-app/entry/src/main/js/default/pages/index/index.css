@@ -5,20 +5,20 @@
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding-top: 22px;
+  padding-top: 20px;
 }
 
 .header {
   width: 356px;
-  height: 40px;
+  height: 36px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
 .clock-group {
-  width: 96px;
-  height: 34px;
+  width: 112px;
+  height: 32px;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
@@ -32,191 +32,261 @@
 }
 
 .clock-text {
-  width: 76px;
-  height: 28px;
+  width: 82px;
+  height: 26px;
   font-size: 20px;
   color: #f8fafc;
 }
 
-.header-actions {
-  width: 214px;
-  height: 38px;
-  flex-direction: row;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.hdr-pill {
-  width: 74px;
-  height: 34px;
-  border-radius: 17px;
+.menu-pill {
+  width: 84px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #1a1e28;
+  color: #f8fafc;
   font-size: 18px;
-  margin-right: 6px;
 }
 
-.like-btn {
-  width: 42px;
-  height: 34px;
-  border-radius: 17px;
-  font-size: 22px;
-}
-
-.view-body {
+.player-body {
   width: 356px;
-  height: 400px;
+  height: 408px;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .hero-cover {
-  width: 144px;
-  height: 144px;
-  border-radius: 26px;
+  width: 196px;
+  height: 196px;
+  border-radius: 28px;
 }
 
-.title-block {
+.meta-row {
   width: 348px;
-  height: 56px;
-  flex-direction: column;
-  justify-content: center;
+  height: 58px;
+  flex-direction: row;
+  justify-content: space-between;
   align-items: center;
 }
 
+.meta-texts {
+  width: 288px;
+  height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
 .track-title {
-  width: 344px;
+  width: 286px;
   height: 32px;
-  font-size: 25px;
+  font-size: 26px;
   color: #ffffff;
-  text-align: center;
+  text-align: left;
   text-overflow: ellipsis;
 }
 
 .track-artist {
-  width: 344px;
-  height: 24px;
+  width: 286px;
+  height: 22px;
   font-size: 18px;
   color: #9ca3b4;
-  text-align: center;
+  text-align: left;
   text-overflow: ellipsis;
 }
 
-.seek-block {
-  width: 348px;
-  height: 46px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+.like-icon {
+  width: 42px;
+  height: 42px;
 }
 
 .track-slider {
-  width: 340px;
-  height: 26px;
+  width: 344px;
+  height: 24px;
   color: #252c3b;
   selected-color: #1db954;
   block-color: #ffffff;
 }
 
-.time-row {
-  width: 332px;
-  height: 18px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.time-text {
-  width: 72px;
-  height: 18px;
-  font-size: 15px;
-  color: #7d8699;
-}
-
-.time-text-right {
-  width: 72px;
-  height: 18px;
-  font-size: 15px;
-  color: #7d8699;
-  text-align: right;
-}
-
 .controls-row {
-  width: 316px;
-  height: 82px;
+  width: 344px;
+  height: 76px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
 .ctrl-btn {
-  width: 64px;
-  height: 64px;
-  border-radius: 32px;
+  width: 62px;
+  height: 62px;
+  border-radius: 31px;
   background-color: #1c212d;
   color: #ffffff;
   font-size: 24px;
 }
 
 .play-btn {
-  width: 80px;
-  height: 80px;
-  border-radius: 40px;
+  width: 76px;
+  height: 76px;
+  border-radius: 38px;
   background-color: #1db954;
   color: #000000;
-  font-size: 32px;
+  font-size: 30px;
 }
 
-.volume-row {
+.vol-icon-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 29px;
+  background-color: #1c212d;
+  justify-content: center;
+  align-items: center;
+}
+
+.vol-icon-img {
+  width: 30px;
+  height: 30px;
+}
+
+.swipe-hint {
+  width: 240px;
+  height: 20px;
+  font-size: 14px;
+  color: #687083;
+  text-align: center;
+}
+
+.crown-proxy {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.full-body {
   width: 356px;
-  height: 50px;
-  border-radius: 25px;
-  background-color: #131720;
+  height: 444px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sub-header {
+  width: 356px;
+  height: 48px;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.circle-back {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: #1c2230;
+  color: #ffffff;
+  font-size: 24px;
+  margin-right: 12px;
+}
+
+.sub-title {
+  width: 290px;
+  height: 34px;
+  font-size: 25px;
+  color: #ffffff;
+  text-overflow: ellipsis;
+}
+
+.sub-title-center {
+  width: 180px;
+  height: 34px;
+  font-size: 25px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.vol-badge {
+  width: 76px;
+  height: 30px;
+  font-size: 20px;
+  color: #1db954;
+  text-align: right;
+}
+
+.vol-capsule-wrap {
+  width: 356px;
+  height: 280px;
+  justify-content: center;
+  align-items: center;
+}
+
+.vol-capsule {
+  width: 124px;
+  height: 260px;
+  border-radius: 62px;
+  background-color: #1b2438;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.vol-capsule-empty {
+  width: 124px;
+  justify-content: center;
+  align-items: center;
+}
+
+.vol-capsule-fill {
+  width: 124px;
+  border-radius: 44px;
+  background-color: #1db954;
+  justify-content: center;
+  align-items: center;
+}
+
+.vol-cap-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.vol-cap-pct {
+  width: 100px;
+  height: 30px;
+  font-size: 22px;
+  color: #000000;
+  text-align: center;
+}
+
+.vol-footer-row {
+  width: 320px;
+  height: 54px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
 }
 
-.vol-btn {
-  width: 56px;
-  height: 38px;
-  border-radius: 19px;
-  background-color: #1f2533;
+.vol-step-btn {
+  width: 66px;
+  height: 46px;
+  border-radius: 23px;
+  background-color: #1c2230;
   color: #ffffff;
-  font-size: 24px;
-  margin-left: 6px;
-  margin-right: 6px;
+  font-size: 28px;
 }
 
-.vol-center {
-  width: 196px;
-  height: 44px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.vol-text {
-  width: 196px;
-  height: 18px;
+.vol-hint {
+  width: 160px;
+  height: 26px;
   font-size: 16px;
-  color: #e2e8f0;
+  color: #7d8699;
   text-align: center;
-}
-
-.vol-slider {
-  width: 188px;
-  height: 22px;
-  color: #252c3b;
-  selected-color: #1db954;
-  block-color: #ffffff;
 }
 
 .lyrics-card {
   width: 356px;
-  height: 274px;
+  height: 296px;
   border-radius: 24px;
-  background-color: #131720;
+  background-color: #12161f;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -226,7 +296,7 @@
 
 .lyric-prev {
   width: 320px;
-  height: 58px;
+  height: 64px;
   font-size: 19px;
   color: #687083;
   text-align: center;
@@ -234,8 +304,8 @@
 
 .lyric-curr {
   width: 320px;
-  height: 108px;
-  font-size: 25px;
+  height: 112px;
+  font-size: 26px;
   color: #ffffff;
   text-align: center;
   margin-top: 8px;
@@ -244,7 +314,7 @@
 
 .lyric-next {
   width: 320px;
-  height: 58px;
+  height: 64px;
   font-size: 19px;
   color: #9ca3b4;
   text-align: center;
@@ -252,7 +322,7 @@
 
 .mini-controls {
   width: 272px;
-  height: 62px;
+  height: 66px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
@@ -268,9 +338,9 @@
 }
 
 .mini-play {
-  width: 64px;
-  height: 64px;
-  border-radius: 32px;
+  width: 66px;
+  height: 66px;
+  border-radius: 33px;
   background-color: #1db954;
   color: #000000;
   font-size: 26px;
@@ -278,89 +348,42 @@
 
 .menu-list {
   width: 356px;
-  height: 392px;
+  height: 382px;
 }
 
 .menu-item {
   width: 356px;
-  height: 74px;
+  height: 76px;
   justify-content: center;
   align-items: center;
 }
 
-.menu-card {
-  width: 356px;
-  height: 64px;
-  border-radius: 22px;
-  background-color: #141923;
+.menu-row {
+  width: 348px;
+  height: 68px;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
+  padding-left: 8px;
 }
 
-.icon-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
-  background-color: #143622;
-  justify-content: center;
-  align-items: center;
-  margin-left: 14px;
-}
-
-.icon-badge-text {
-  width: 38px;
-  height: 28px;
-  font-size: 21px;
-  color: #1db954;
-  text-align: center;
+.menu-png {
+  width: 46px;
+  height: 46px;
+  margin-right: 18px;
 }
 
 .menu-label {
-  width: 236px;
-  height: 30px;
-  font-size: 22px;
-  color: #f8fafc;
-  text-overflow: ellipsis;
-}
-
-.chevron {
-  width: 24px;
-  height: 28px;
-  font-size: 22px;
-  color: #687083;
-  margin-right: 12px;
-  text-align: center;
-}
-
-.sub-header {
-  width: 356px;
-  height: 44px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.sub-title {
-  width: 210px;
-  height: 32px;
-  font-size: 23px;
+  width: 268px;
+  height: 36px;
+  font-size: 26px;
   color: #ffffff;
   text-overflow: ellipsis;
 }
 
-.back-btn {
-  width: 92px;
-  height: 38px;
-  border-radius: 19px;
-  background-color: #1c212d;
-  color: #f8fafc;
-  font-size: 19px;
-}
-
 .dynamic-list {
   width: 356px;
-  height: 280px;
+  height: 316px;
 }
 
 .list-row-wrap {
@@ -374,10 +397,17 @@
   width: 356px;
   height: 62px;
   border-radius: 20px;
-  background-color: #151923;
+  background-color: #141923;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
+  padding-left: 14px;
+}
+
+.row-png {
+  width: 34px;
+  height: 34px;
+  margin-right: 14px;
 }
 
 .row-name {
@@ -385,7 +415,6 @@
   height: 30px;
   font-size: 22px;
   color: #f8fafc;
-  margin-left: 14px;
   text-overflow: ellipsis;
 }
 
@@ -400,7 +429,7 @@
 
 .tiles-row {
   width: 356px;
-  height: 112px;
+  height: 118px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
@@ -408,7 +437,7 @@
 
 .tile-btn {
   width: 170px;
-  height: 98px;
+  height: 102px;
   border-radius: 24px;
   background-color: #161b26;
   color: #f8fafc;

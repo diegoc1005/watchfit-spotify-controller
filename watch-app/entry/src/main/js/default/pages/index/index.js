@@ -19,21 +19,21 @@ function formatSec(sec) {
 
 export default {
   data: {
-    clockText: '22:00',
+    clockText: '15:38',
     statusText: 'CONECTANDO',
     statusColor: '#1db954',
-    deviceBadge: 'En: Galaxy A56',
     coverSrc: '/common/cover_default.png',
     track: 'WatchFit Spotify',
     artist: 'Abre la app en Android',
     playing: false,
     playIcon: '>',
     liked: false,
-    likeColor: '#8b93a5',
-    likeBg: '#1a1e28',
+    likeIconSrc: '/common/ic_like_off.png',
     volume: 60,
     volumeLabel: '60%',
     volumePercent: 60,
+    volFillHeight: '156px',
+    volEmptyHeight: '104px',
     progressSec: 42,
     durationSec: 215,
     progressPercent: 20,
@@ -50,15 +50,11 @@ export default {
 
     // Navigation state
     isPlayerView: true,
+    isVolumeView: false,
     isLyricsView: false,
     isMenuView: false,
     isListView: false,
     isControlsView: false,
-    menuBtnLabel: 'Menú',
-    menuBtnBg: '#1a1e28',
-    menuBtnColor: '#f8fafc',
-    lyricsBtnBg: '#1a1e28',
-    lyricsBtnColor: '#f8fafc',
 
     // Synced lyrics state
     lyricPrev: 'I been tryna call',
@@ -68,7 +64,7 @@ export default {
     // Dynamic list state
     listKind: 'playlist',
     listTitle: 'Playlists',
-    listIcon: '♪',
+    listIconSrc: '/common/ic_playlists.png',
     listItems: [
       { n: 'Cargando...', u: '' }
     ]
@@ -86,9 +82,11 @@ export default {
     var self = this;
     setTimeout(function () {
       try {
-        var targetId = self.isPlayerView
-          ? 'volumeSlider'
-          : (self.isMenuView ? 'menuList' : (self.isListView ? 'dynamicList' : null));
+        var targetId = null;
+        if (self.isPlayerView) targetId = 'crownVolProxy';
+        else if (self.isVolumeView) targetId = 'volumeCrownSlider';
+        else if (self.isMenuView) targetId = 'menuList';
+        else if (self.isListView) targetId = 'dynamicList';
         if (!targetId) return;
         var el = self.$element(targetId);
         if (el && el.rotation) {
@@ -99,15 +97,31 @@ export default {
   },
 
   onSwipe(e) {
-    if (!e || e.direction !== 'right') return;
-    if (this.isListView || this.isControlsView) {
-      this.openMenu();
-    } else if (this.isMenuView || this.isLyricsView) {
-      this.setActiveView('player');
-    } else {
-      try {
-        app.terminate();
-      } catch (err) {}
+    if (!e || !e.direction) return;
+
+    // Deslizar hacia arriba desde el reproductor abre la letra (como en Spotify móvil)
+    if (e.direction === 'up' && this.isPlayerView) {
+      this.openLyrics();
+      return;
+    }
+
+    // Deslizar hacia abajo desde la letra regresa al reproductor
+    if (e.direction === 'down' && this.isLyricsView) {
+      this.openPlayer();
+      return;
+    }
+
+    // Deslizar izquierda -> derecha retrocede / sale de la app
+    if (e.direction === 'right') {
+      if (this.isListView || this.isControlsView) {
+        this.openMenu();
+      } else if (this.isMenuView || this.isLyricsView || this.isVolumeView) {
+        this.openPlayer();
+      } else {
+        try {
+          app.terminate();
+        } catch (err) {}
+      }
     }
   },
 
@@ -115,6 +129,7 @@ export default {
     var self = this;
     this.updateClock();
     this.updateProgressLabels();
+    this.updateVolumeCapsule(this.volume);
 
     registerPhoneReceiver(
       function (msg) { self.handlePhoneMessage(msg); },
@@ -131,11 +146,12 @@ export default {
 
     if (isPreviewMode()) {
       this.statusText = 'PREVIEW';
-      this.deviceBadge = 'En: Samsung A56';
-      this.track = 'Blinding Lights';
-      this.artist = 'The Weeknd';
+      this.track = 'Weight of Love';
+      this.artist = 'The Black Keys';
       this.playing = true;
       this.playIcon = '||';
+      this.liked = true;
+      this.likeIconSrc = '/common/ic_like_on.png';
     } else {
       this.dispatchCommand('SYNC');
     }
@@ -179,6 +195,19 @@ export default {
     } else {
       this.progressPercent = 0;
     }
+  },
+
+  updateVolumeCapsule(val) {
+    var safe = val < 0 ? 0 : (val > 100 ? 100 : Math.floor(val));
+    this.volume = safe;
+    this.volumePercent = safe;
+    this.volumeLabel = safe + '%';
+    var totalH = 260;
+    var fillH = Math.floor((safe * totalH) / 100);
+    if (fillH > 0 && fillH < 48) fillH = 48;
+    var emptyH = totalH - fillH;
+    this.volFillHeight = fillH + 'px';
+    this.volEmptyHeight = emptyH + 'px';
   },
 
   applyShuffleRepeatStyles() {
@@ -234,16 +263,14 @@ export default {
     if (msg.type === 'STATE') {
       this.track = msg.track || 'Sin canción';
       this.artist = msg.artist || '';
-      this.deviceBadge = msg.dev ? ('En: ' + msg.dev) : (this.playing ? 'REPRODUCIENDO' : 'SPOTIFY');
       this.playing = Boolean(msg.playing);
       this.playIcon = this.playing ? '||' : '>';
       this.liked = Boolean(msg.liked);
-      this.likeColor = this.liked ? '#1db954' : '#8b93a5';
-      this.likeBg = this.liked ? '#143622' : '#1a1e28';
+      this.likeIconSrc = this.liked ? '/common/ic_like_on.png' : '/common/ic_like_off.png';
 
-      this.volume = typeof msg.volume === 'number' ? msg.volume : -1;
-      this.volumeLabel = this.volume >= 0 ? (this.volume + '%') : '--';
-      this.volumePercent = this.volume >= 0 ? this.volume : 0;
+      if (typeof msg.volume === 'number' && msg.volume >= 0) {
+        this.updateVolumeCapsule(msg.volume);
+      }
 
       if (typeof msg.prog === 'number') this.progressSec = msg.prog;
       if (typeof msg.dur === 'number') this.durationSec = msg.dur;
@@ -278,28 +305,11 @@ export default {
 
   setActiveView(viewName) {
     this.isPlayerView = viewName === 'player';
+    this.isVolumeView = viewName === 'volume';
     this.isLyricsView = viewName === 'lyrics';
     this.isMenuView = viewName === 'menu';
     this.isListView = viewName === 'list';
     this.isControlsView = viewName === 'controls';
-
-    if (this.isLyricsView) {
-      this.lyricsBtnBg = '#143622';
-      this.lyricsBtnColor = '#1db954';
-    } else {
-      this.lyricsBtnBg = '#1a1e28';
-      this.lyricsBtnColor = '#f8fafc';
-    }
-
-    if (this.isMenuView || this.isListView || this.isControlsView) {
-      this.menuBtnLabel = 'Player';
-      this.menuBtnBg = '#143622';
-      this.menuBtnColor = '#1db954';
-    } else {
-      this.menuBtnLabel = 'Menú';
-      this.menuBtnBg = '#1a1e28';
-      this.menuBtnColor = '#f8fafc';
-    }
     this.focusCrownForCurrentView();
   },
 
@@ -307,22 +317,14 @@ export default {
     this.setActiveView('player');
   },
 
-  toggleLyrics() {
-    if (this.isLyricsView) {
-      this.setActiveView('player');
-    } else {
-      this.setActiveView('lyrics');
-      if (!isPreviewMode()) {
-        this.dispatchCommand('GET_LYRIC');
-      }
-    }
+  openVolume() {
+    this.setActiveView('volume');
   },
 
-  toggleMenu() {
-    if (this.isPlayerView) {
-      this.setActiveView('menu');
-    } else {
-      this.setActiveView('player');
+  openLyrics() {
+    this.setActiveView('lyrics');
+    if (!isPreviewMode()) {
+      this.dispatchCommand('GET_LYRIC');
     }
   },
 
@@ -333,7 +335,7 @@ export default {
   openSectionPlaylists() {
     this.listKind = 'playlist';
     this.listTitle = 'Playlists';
-    this.listIcon = '♪';
+    this.listIconSrc = '/common/ic_playlists.png';
     this.setActiveView('list');
     this.refreshCurrentList();
   },
@@ -341,7 +343,7 @@ export default {
   openSectionLiked() {
     this.listKind = 'liked';
     this.listTitle = 'Tus Me Gusta';
-    this.listIcon = '♥';
+    this.listIconSrc = '/common/ic_liked.png';
     this.setActiveView('list');
     this.refreshCurrentList();
   },
@@ -349,7 +351,7 @@ export default {
   openSectionRecent() {
     this.listKind = 'recent';
     this.listTitle = 'Recientes';
-    this.listIcon = 'R';
+    this.listIconSrc = '/common/ic_recent.png';
     this.setActiveView('list');
     this.refreshCurrentList();
   },
@@ -357,7 +359,7 @@ export default {
   openSectionDevices() {
     this.listKind = 'device';
     this.listTitle = 'Dispositivos';
-    this.listIcon = 'D';
+    this.listIconSrc = '/common/ic_devices.png';
     this.setActiveView('list');
     this.refreshCurrentList();
   },
@@ -377,8 +379,8 @@ export default {
         ];
       } else if (this.listKind === 'liked') {
         this.listItems = [
-          { n: 'Blinding Lights', u: 'demo:t1' },
-          { n: 'Starboy', u: 'demo:t2' },
+          { n: 'Weight of Love', u: 'demo:t1' },
+          { n: 'Blinding Lights', u: 'demo:t2' },
           { n: 'Midnight City', u: 'demo:t3' }
         ];
       } else if (this.listKind === 'recent') {
@@ -389,7 +391,7 @@ export default {
         ];
       } else if (this.listKind === 'device') {
         this.listItems = [
-          { n: '● Samsung A56', u: 'demo:d1' },
+          { n: 'Samsung A56', u: 'demo:d1' },
           { n: 'PC Escritorio', u: 'demo:d2' },
           { n: 'Bocina Sala', u: 'demo:d3' }
         ];
@@ -415,23 +417,21 @@ export default {
 
     if (this.listKind === 'playlist') {
       this.track = item.n;
-      this.setActiveView('player');
+      this.openPlayer();
       this.dispatchCommand('PLAY_PLAYLIST', { uri: item.u });
     } else if (this.listKind === 'liked' || this.listKind === 'recent' || this.listKind === 'track') {
       this.track = item.n;
-      this.setActiveView('player');
+      this.openPlayer();
       this.dispatchCommand('PLAY_TRACK', { uri: item.u });
     } else if (this.listKind === 'device') {
-      this.deviceBadge = 'En: ' + item.n.replace('● ', '');
-      this.setActiveView('player');
+      this.openPlayer();
       this.dispatchCommand('TRANSFER_DEVICE', { uri: item.u });
     }
   },
 
   onLike() {
     this.liked = !this.liked;
-    this.likeColor = this.liked ? '#1db954' : '#8b93a5';
-    this.likeBg = this.liked ? '#143622' : '#1a1e28';
+    this.likeIconSrc = this.liked ? '/common/ic_like_on.png' : '/common/ic_like_off.png';
     this.dispatchCommand('LIKE');
   },
 
@@ -472,32 +472,22 @@ export default {
 
   onVolumeSliderChange(e) {
     if (!e || typeof e.value !== 'number') return;
-    var val = e.value > 100 ? 100 : (e.value < 0 ? 0 : Math.floor(e.value));
-    this.volume = val;
-    this.volumePercent = val;
-    this.volumeLabel = val + '%';
+    this.updateVolumeCapsule(e.value);
+    var targetVal = this.volume;
     var self = this;
     if (this.volDebounceId) clearTimeout(this.volDebounceId);
     this.volDebounceId = setTimeout(function () {
-      self.dispatchCommand('VOL_SET', { val: val });
+      self.dispatchCommand('VOL_SET', { val: targetVal });
     }, 250);
   },
 
   onVolUp() {
-    if (this.volume >= 0) {
-      this.volume = Math.min(100, this.volume + 10);
-      this.volumeLabel = this.volume + '%';
-      this.volumePercent = this.volume;
-    }
+    this.updateVolumeCapsule(this.volume + 10);
     this.dispatchCommand('VOL_UP');
   },
 
   onVolDown() {
-    if (this.volume >= 0) {
-      this.volume = Math.max(0, this.volume - 10);
-      this.volumeLabel = this.volume + '%';
-      this.volumePercent = this.volume;
-    }
+    this.updateVolumeCapsule(this.volume - 10);
     this.dispatchCommand('VOL_DOWN');
   },
 

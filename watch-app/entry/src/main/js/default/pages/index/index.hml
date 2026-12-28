@@ -1,55 +1,75 @@
 <div class="container" onswipe="onSwipe">
-  <!-- Cabecera fija simétrica -->
-  <div class="header">
+  <!-- Cabecera minimalista -->
+  <div class="header" if="{{ isPlayerView }}">
     <div class="clock-group">
       <div class="status-dot" style="background-color: {{ statusColor }};"></div>
       <text class="clock-text">{{ clockText }}</text>
     </div>
-    <div class="header-actions">
-      <input class="hdr-pill" style="background-color: {{ lyricsBtnBg }}; color: {{ lyricsBtnColor }};" type="button" value="Letra" onclick="toggleLyrics" />
-      <input class="hdr-pill" style="background-color: {{ menuBtnBg }}; color: {{ menuBtnColor }};" type="button" value="{{ menuBtnLabel }}" onclick="toggleMenu" />
-      <input class="like-btn" style="background-color: {{ likeBg }}; color: {{ likeColor }};" type="button" value="♥" onclick="onLike" />
-    </div>
+    <input class="menu-pill" type="button" value="Menú" onclick="openMenu" />
   </div>
 
-  <!-- VISTA 1: REPRODUCTOR CON PORTADA GRANDE -->
-  <div class="view-body" if="{{ isPlayerView }}">
-    <image class="hero-cover" src="{{ coverSrc }}" onclick="toggleLyrics"></image>
+  <!-- VISTA 1: REPRODUCTOR PRINCIPAL (PORTADA GIGANTE ESTILO SPOTIFY) -->
+  <div class="player-body" if="{{ isPlayerView }}">
+    <image class="hero-cover" src="{{ coverSrc }}" onclick="openLyrics"></image>
 
-    <div class="title-block">
-      <text class="track-title">{{ track }}</text>
-      <text class="track-artist">{{ artist }}</text>
-    </div>
-
-    <div class="seek-block">
-      <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
-      <div class="time-row">
-        <text class="time-text">{{ progressText }}</text>
-        <text class="time-text-right">{{ durationText }}</text>
+    <div class="meta-row">
+      <div class="meta-texts">
+        <text class="track-title">{{ track }}</text>
+        <text class="track-artist">{{ artist }}</text>
       </div>
+      <image class="like-icon" src="{{ likeIconSrc }}" onclick="onLike"></image>
     </div>
+
+    <slider id="seekSlider" class="track-slider" min="0" max="100" value="{{ progressPercent }}" onchange="onSeekChange"></slider>
 
     <div class="controls-row">
       <input class="ctrl-btn" type="button" value="|&lt;" onclick="onPrev" />
       <input class="play-btn" type="button" value="{{ playIcon }}" onclick="onPlayPause" />
       <input class="ctrl-btn" type="button" value="&gt;|" onclick="onNext" />
+      <div class="vol-icon-btn" onclick="openVolume">
+        <image class="vol-icon-img" src="/common/ic_volume.png"></image>
+      </div>
     </div>
 
-    <div class="volume-row">
-      <input class="vol-btn" type="button" value="-" onclick="onVolDown" />
-      <div class="vol-center">
-        <text class="vol-text">{{ volumeLabel }}</text>
-        <slider id="volumeSlider" class="vol-slider" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
-      </div>
-      <input class="vol-btn" type="button" value="+" onclick="onVolUp" />
-    </div>
+    <text class="swipe-hint" onclick="openLyrics">⌃ Desliza para letra</text>
+
+    <!-- Proxy invisible para que la corona giratoria controle volumen directo desde el reproductor -->
+    <slider id="crownVolProxy" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
   </div>
 
-  <!-- VISTA 2: LETRA SINCRONIZADA -->
-  <div class="view-body" if="{{ isLyricsView }}">
+  <!-- VISTA 2: PANTALLA DEDICADA DE VOLUMEN (ESTILO NATIVO WATCH FIT) -->
+  <div class="full-body" if="{{ isVolumeView }}">
     <div class="sub-header">
+      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
+      <text class="sub-title-center">Volumen</text>
+      <text class="vol-badge">{{ volumeLabel }}</text>
+    </div>
+
+    <div class="vol-capsule-wrap">
+      <div class="vol-capsule">
+        <div class="vol-capsule-empty" style="height: {{ volEmptyHeight }};" onclick="onVolUp">
+          <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
+        </div>
+        <div class="vol-capsule-fill" style="height: {{ volFillHeight }};" onclick="onVolDown">
+          <text class="vol-cap-pct">{{ volumeLabel }}</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="vol-footer-row">
+      <input class="vol-step-btn" type="button" value="-" onclick="onVolDown" />
+      <text class="vol-hint">Gira la corona</text>
+      <input class="vol-step-btn" type="button" value="+" onclick="onVolUp" />
+    </div>
+
+    <slider id="volumeCrownSlider" class="crown-proxy" min="0" max="100" value="{{ volumePercent }}" onchange="onVolumeSliderChange"></slider>
+  </div>
+
+  <!-- VISTA 3: LETRA SINCRONIZADA (DESLIZAR DESDE PLAYER) -->
+  <div class="full-body" if="{{ isLyricsView }}">
+    <div class="sub-header">
+      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
       <text class="sub-title">{{ track }}</text>
-      <input class="back-btn" type="button" value="Player" onclick="openPlayer" />
     </div>
 
     <div class="lyrics-card">
@@ -65,65 +85,64 @@
     </div>
   </div>
 
-  <!-- VISTA 3: MENÚ BIBLIOTECA -->
-  <div class="view-body" if="{{ isMenuView }}">
+  <!-- VISTA 4: MENÚ BIBLIOTECA (ÍCONOS VERDES ESTILO SPOTIFY WATCH) -->
+  <div class="full-body" if="{{ isMenuView }}">
+    <div class="sub-header">
+      <input class="circle-back" type="button" value="&lt;" onclick="openPlayer" />
+      <text class="sub-title">Biblioteca</text>
+    </div>
+
     <list id="menuList" class="menu-list">
-      <list-item class="menu-item" onclick="toggleLyrics">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">L</text></div>
-          <text class="menu-label">Letra en vivo</text>
-          <text class="chevron">&gt;</text>
-        </div>
-      </list-item>
-      <list-item class="menu-item" onclick="openSectionPlaylists">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">♪</text></div>
-          <text class="menu-label">Playlists</text>
-          <text class="chevron">&gt;</text>
+      <list-item class="menu-item" onclick="openSectionRecent">
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_recent.png"></image>
+          <text class="menu-label">Recientes</text>
         </div>
       </list-item>
       <list-item class="menu-item" onclick="openSectionLiked">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">♥</text></div>
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_liked.png"></image>
           <text class="menu-label">Tus Me Gusta</text>
-          <text class="chevron">&gt;</text>
         </div>
       </list-item>
-      <list-item class="menu-item" onclick="openSectionRecent">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">R</text></div>
-          <text class="menu-label">Recientes</text>
-          <text class="chevron">&gt;</text>
+      <list-item class="menu-item" onclick="openSectionPlaylists">
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_playlists.png"></image>
+          <text class="menu-label">Playlists</text>
         </div>
       </list-item>
       <list-item class="menu-item" onclick="openSectionDevices">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">D</text></div>
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_devices.png"></image>
           <text class="menu-label">Dispositivos</text>
-          <text class="chevron">&gt;</text>
+        </div>
+      </list-item>
+      <list-item class="menu-item" onclick="openLyrics">
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_lyrics.png"></image>
+          <text class="menu-label">Letra en vivo</text>
         </div>
       </list-item>
       <list-item class="menu-item" onclick="openSectionControls">
-        <div class="menu-card">
-          <div class="icon-badge"><text class="icon-badge-text">+</text></div>
-          <text class="menu-label">Shuffle y Repeat</text>
-          <text class="chevron">&gt;</text>
+        <div class="menu-row">
+          <image class="menu-png" src="/common/ic_controls.png"></image>
+          <text class="menu-label">Controles</text>
         </div>
       </list-item>
     </list>
   </div>
 
-  <!-- VISTA 4: LISTA DINÁMICA -->
-  <div class="view-body" if="{{ isListView }}">
+  <!-- VISTA 5: LISTA DINÁMICA -->
+  <div class="full-body" if="{{ isListView }}">
     <div class="sub-header">
+      <input class="circle-back" type="button" value="&lt;" onclick="openMenu" />
       <text class="sub-title">{{ listTitle }}</text>
-      <input class="back-btn" type="button" value="Menú" onclick="openMenu" />
     </div>
 
     <list id="dynamicList" class="dynamic-list">
       <list-item class="list-row-wrap" for="{{ listItems }}" onclick="onSelectListItem($idx)">
         <div class="list-card">
-          <div class="icon-badge"><text class="icon-badge-text">{{ listIcon }}</text></div>
+          <image class="row-png" src="{{ listIconSrc }}"></image>
           <text class="row-name">{{ $item.n }}</text>
         </div>
       </list-item>
@@ -132,11 +151,11 @@
     <input class="primary-pill" type="button" value="Actualizar" onclick="refreshCurrentList" />
   </div>
 
-  <!-- VISTA 5: CONTROLES EXTRA -->
-  <div class="view-body" if="{{ isControlsView }}">
+  <!-- VISTA 6: CONTROLES EXTRA -->
+  <div class="full-body" if="{{ isControlsView }}">
     <div class="sub-header">
+      <input class="circle-back" type="button" value="&lt;" onclick="openMenu" />
       <text class="sub-title">Controles</text>
-      <input class="back-btn" type="button" value="Menú" onclick="openMenu" />
     </div>
 
     <div class="tiles-row">
