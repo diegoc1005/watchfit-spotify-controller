@@ -565,20 +565,25 @@ export default {
     }
   },
 
-  onVolDrag(e) {
-    if (!e || !e.touches || !e.touches.length) return;
-    var t = e.touches[0];
-    var y = typeof t.localY === 'number' ? t.localY : (typeof t.globalY === 'number' ? (t.globalY - 98) : -1);
-    if (y < 0) y = 0;
-    if (y > 310) y = 310;
-    var pct = Math.round(((310 - y) * 100) / 310);
+  onSetVol(pct) {
     this.updateVolumeCapsule(pct);
     var targetVal = this.volume;
     var self = this;
     if (this.volDebounceId) clearTimeout(this.volDebounceId);
     this.volDebounceId = setTimeout(function () {
       self.dispatchCommand('VOL_SET', { val: targetVal });
-    }, 220);
+    }, 180);
+  },
+
+  onVolSwipe(e) {
+    if (!e || !e.direction) return;
+    if (e.direction === 'up') {
+      this.onSetVol(this.volume + 20);
+    } else if (e.direction === 'down') {
+      this.onSetVol(this.volume - 20);
+    } else if (e.direction === 'right') {
+      this.openPlayer();
+    }
   },
 
   onVolumeSliderChange(e) {

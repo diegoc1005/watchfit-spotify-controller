@@ -61,13 +61,25 @@
           <div class="vol-fill-rect" style="height: {{ volFillHeight }};"></div>
         </div>
         <image class="vol-mask-img" src="/common/vol_mask.png"></image>
-        <div class="vol-touch-layer" ontouchstart="onVolDrag" ontouchmove="onVolDrag">
+        <div class="vol-icons-layer">
           <div class="vol-touch-top">
             <image class="vol-cap-icon" src="/common/ic_volume.png"></image>
           </div>
           <div class="vol-touch-bottom">
             <image class="vol-cap-icon-low" src="/common/ic_vol_low.png"></image>
           </div>
+        </div>
+        <div class="vol-touch-zones" onswipe="onVolSwipe">
+          <div class="vol-zone" onclick="onSetVol(100)"></div>
+          <div class="vol-zone" onclick="onSetVol(90)"></div>
+          <div class="vol-zone" onclick="onSetVol(80)"></div>
+          <div class="vol-zone" onclick="onSetVol(70)"></div>
+          <div class="vol-zone" onclick="onSetVol(60)"></div>
+          <div class="vol-zone" onclick="onSetVol(50)"></div>
+          <div class="vol-zone" onclick="onSetVol(40)"></div>
+          <div class="vol-zone" onclick="onSetVol(30)"></div>
+          <div class="vol-zone" onclick="onSetVol(20)"></div>
+          <div class="vol-zone" onclick="onSetVol(0)"></div>
         </div>
       </stack>
     </div>

@@ -283,12 +283,25 @@
   height: 310px;
 }
 
-.vol-touch-layer {
+.vol-icons-layer {
   width: 136px;
   height: 310px;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
+}
+
+.vol-touch-zones {
+  width: 136px;
+  height: 310px;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vol-zone {
+  width: 136px;
+  height: 31px;
 }
 
 .vol-touch-top {
