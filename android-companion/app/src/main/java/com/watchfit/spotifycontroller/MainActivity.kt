@@ -16,7 +16,9 @@ import android.os.Bundle
 import android.os.IBinder
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Base64
 import android.view.View
+import java.io.ByteArrayOutputStream
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
@@ -90,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navWatch: MaterialButton
 
     // Player UI
+    private lateinit var viewTopAtmosphere: View
     private lateinit var viewAmbientGlow: View
     private lateinit var ivAlbumArt: ImageView
     private lateinit var tvTrackTitle: TextView
@@ -124,6 +127,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvLogs: TextView
 
     private var lastLoadedArtUrl: String? = null
+    private var lastWatchCoverDataUrl: String? = null
     private var lastLyricsKey: String? = null
     private var currentLyrics: List<LyricLine> = emptyList()
     private var lastLyricIndex: Int = -2
@@ -220,6 +224,7 @@ class MainActivity : AppCompatActivity() {
         navPlaylists = findViewById(R.id.navPlaylists)
         navWatch = findViewById(R.id.navWatch)
 
+        viewTopAtmosphere = findViewById(R.id.viewTopAtmosphere)
         viewAmbientGlow = findViewById(R.id.viewAmbientGlow)
         ivAlbumArt = findViewById(R.id.ivAlbumArt)
         tvTrackTitle = findViewById(R.id.tvTrackTitle)
@@ -251,15 +256,21 @@ class MainActivity : AppCompatActivity() {
         tvLogs = findViewById(R.id.tvLogs)
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
     private fun setupWatch3D() {
         webViewWatch3D.setBackgroundColor(Color.TRANSPARENT)
         webViewWatch3D.settings.javaScriptEnabled = true
         webViewWatch3D.settings.domStorageEnabled = true
+        // Evita que el ScrollView padre robe el arrastre vertical al rotar el reloj 360°
+        webViewWatch3D.setOnTouchListener { v, _ ->
+            v.parent?.requestDisallowInterceptTouchEvent(true)
+            false
+        }
         webViewWatch3D.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 isWatchWebReady = true
                 lastState?.let { pushStateTo3DWatch(it) }
+                lastWatchCoverDataUrl?.let { sendCoverDataUrlTo3DWatch(it) }
             }
         }
         webViewWatch3D.loadUrl("file:///android_asset/watch3d.html")
@@ -270,8 +281,30 @@ class MainActivity : AppCompatActivity() {
         val trackJs = JSONObject.quote(state.track)
         val artistJs = JSONObject.quote(state.artist.ifBlank { "Spotify" })
         val accentJs = JSONObject.quote(currentAccentHex)
-        val js = "window.updateWatchState && window.updateWatchState($trackJs, $artistJs, ${state.playing}, ${state.volume}, $isWatchConnected, $accentJs);"
+        val progressPct = if (state.durationMs > 0L) {
+            ((state.progressMs * 100L) / state.durationMs).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
+        val js = "window.updateWatchState && window.updateWatchState($trackJs, $artistJs, ${state.playing}, ${state.volume}, $isWatchConnected, $accentJs, $progressPct, ${state.isLiked});"
         webViewWatch3D.evaluateJavascript(js, null)
+    }
+
+    private fun pushCoverTo3DWatch(bitmap: Bitmap) {
+        val scaled = Bitmap.createScaledBitmap(bitmap, 140, 140, true)
+        val baos = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, 78, baos)
+        if (scaled != bitmap) scaled.recycle()
+        val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+        val dataUrl = "data:image/jpeg;base64,$b64"
+        lastWatchCoverDataUrl = dataUrl
+        sendCoverDataUrlTo3DWatch(dataUrl)
+    }
+
+    private fun sendCoverDataUrlTo3DWatch(dataUrl: String?) {
+        if (!isWatchWebReady) return
+        val jsArg = if (dataUrl != null) JSONObject.quote(dataUrl) else "null"
+        webViewWatch3D.evaluateJavascript("window.updateWatchCover && window.updateWatchCover($jsArg);", null)
     }
 
     private fun applyWatchConnectionUi(deviceName: String?) {
@@ -304,8 +337,17 @@ class MainActivity : AppCompatActivity() {
         val buttons = listOf(navPlayer, navPlaylists, navWatch)
         buttons.forEachIndexed { i, btn ->
             val selected = i == index
+            val tint = if (selected) activeText else inactiveText
             btn.backgroundTintList = ColorStateList.valueOf(if (selected) activeBg else Color.TRANSPARENT)
-            btn.setTextColor(if (selected) activeText else inactiveText)
+            btn.setTextColor(tint)
+            btn.iconTint = ColorStateList.valueOf(tint)
+        }
+
+        // Pausa el render WebGL cuando la pestaña 3D no está visible para ahorrar batería
+        if (index == 2) {
+            webViewWatch3D.onResume()
+        } else {
+            webViewWatch3D.onPause()
         }
 
         if (index == 1 && authManager.isLoggedIn && !playlistsLoadedOnce) {
@@ -319,8 +361,24 @@ class MainActivity : AppCompatActivity() {
                 appendLog("Configura SPOTIFY_CLIENT_ID en android-companion/local.properties")
                 return@setOnClickListener
             }
-            // Permite conectar o reconectar para otorgar los nuevos permisos de v2 (playlists/likes)
-            authManager.startLogin(this)
+            if (authManager.isLoggedIn) {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Cuenta de Spotify")
+                    .setItems(arrayOf("Reconectar Spotify (actualizar permisos)", "Cerrar sesión")) { _, which ->
+                        if (which == 0) {
+                            authManager.startLogin(this)
+                        } else {
+                            authManager.logout()
+                            stopLiveUpdates()
+                            playlistsLoadedOnce = false
+                            updateSpotifyStatusUi()
+                            Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    .show()
+            } else {
+                authManager.startLogin(this)
+            }
         }
 
         findViewById<MaterialButton>(R.id.btnPrev).setOnClickListener {
@@ -700,11 +758,14 @@ class MainActivity : AppCompatActivity() {
                 if (bitmap != null) {
                     ivAlbumArt.setImageBitmap(bitmap)
                     applyAdaptiveAmbientGlow(bitmap)
+                    pushCoverTo3DWatch(bitmap)
                 }
             }
         } else if (artUrl == null) {
             lastLoadedArtUrl = null
+            lastWatchCoverDataUrl = null
             ivAlbumArt.setImageResource(R.drawable.ic_music_note)
+            sendCoverDataUrlTo3DWatch(null)
         }
 
         pushStateTo3DWatch(state)
@@ -793,7 +854,7 @@ class MainActivity : AppCompatActivity() {
         currentAccentHex = String.format("#%06X", 0xFFFFFF and accentColor)
 
         val centerGlow = Color.argb(
-            0x48,
+            0x58,
             Color.red(accentColor),
             Color.green(accentColor),
             Color.blue(accentColor)
@@ -803,9 +864,23 @@ class MainActivity : AppCompatActivity() {
             intArrayOf(centerGlow, Color.TRANSPARENT)
         ).apply {
             gradientType = GradientDrawable.RADIAL_GRADIENT
-            gradientRadius = 360f
+            gradientRadius = 400f
         }
         viewAmbientGlow.background = radial
+
+        // Degradado atmosférico superior dinámico estilo Spotify / Apple Music
+        val topTint = Color.argb(
+            0x44,
+            Color.red(accentColor),
+            Color.green(accentColor),
+            Color.blue(accentColor)
+        )
+        val atmosphere = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(topTint, Color.TRANSPARENT)
+        )
+        viewTopAtmosphere.background = atmosphere
+
         lastState?.let { pushStateTo3DWatch(it) }
     }
 
@@ -853,18 +928,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateSpotifyStatusUi() {
+        val green = ContextCompat.getColor(this, R.color.spotify_green)
+        val cardElev = ContextCompat.getColor(this, R.color.bg_card_elevated)
+        val textPrimary = ContextCompat.getColor(this, R.color.text_primary)
         when {
             !authManager.isConfigured -> {
                 tvSpotifyStatus.text = "Falta Client ID"
                 btnConnectSpotify.text = "Configurar"
+                btnConnectSpotify.backgroundTintList = ColorStateList.valueOf(green)
+                btnConnectSpotify.setTextColor(Color.BLACK)
             }
             authManager.isLoggedIn -> {
                 tvSpotifyStatus.text = "Spotify conectado"
-                btnConnectSpotify.text = "Reconectar"
+                btnConnectSpotify.text = "Cuenta"
+                btnConnectSpotify.backgroundTintList = ColorStateList.valueOf(cardElev)
+                btnConnectSpotify.setTextColor(textPrimary)
             }
             else -> {
                 tvSpotifyStatus.text = "Sin sesión"
                 btnConnectSpotify.text = "Conectar"
+                btnConnectSpotify.backgroundTintList = ColorStateList.valueOf(green)
+                btnConnectSpotify.setTextColor(Color.BLACK)
             }
         }
     }
